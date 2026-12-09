@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DealBridge Uganda connects buyers, suppliers and businesses.">
+<title>DealBridge Uganda | Business Marketplace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* V10 User-friendly navigation and guided experience */
+.skip-link{position:absolute;left:-9999px;top:8px;background:#fff;color:#123;padding:10px 14px;border-radius:8px;z-index:100}.skip-link:focus{left:10px}
+.nav{overflow-x:auto;max-width:100%;scrollbar-width:thin}.page-link{white-space:nowrap}
+.friendly-guide{max-width:1260px;margin:0 auto 22px;padding:19px 22px;background:#fff;border:1px solid #dfe8f2;border-radius:18px;box-shadow:0 8px 24px rgba(16,43,70,.055)}
+.friendly-guide h2{margin:0 0 6px;font-size:1.25rem;color:#153653}.friendly-guide>p{margin:0;color:#607086;line-height:1.6}.guide-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.guide-steps>div{display:grid;grid-template-columns:34px 1fr;column-gap:9px;align-items:center;padding:12px;background:#f5f9fd;border-radius:12px}.guide-steps b{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e0f7ef;color:#087b61}.guide-steps strong{font-size:.93rem}.guide-steps span,.guide-actions span{font-size:.84rem;color:#66768a;line-height:1.5}.guide-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:13px}.guide-actions a{display:inline-flex;padding:10px 13px;border-radius:10px;background:#eaf2ff;color:#2053a6;font-weight:750}.guide-actions a:hover{background:#dceaff}.field .help-text{display:block;margin-top:5px;color:#66768a;font-size:.8rem;line-height:1.45}
+button,a,input,select,textarea{touch-action:manipulation}button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:700px){.friendly-guide{margin:0 0 16px;padding:16px;border-radius:14px}.guide-steps{grid-template-columns:1fr}.guide-actions{align-items:flex-start;flex-direction:column;gap:9px}.nav{flex-wrap:nowrap;padding-bottom:4px}.page-link{flex:0 0 auto}.topbar .account{flex-wrap:wrap}}
+
+:root{--navy:#10243a;--blue:#2563eb;--green:#0f9d78;--ink:#172334;--muted:#667085;--line:#e5eaf0;--bg:#f5f7fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650}
+a{color:inherit;text-decoration:none}.topbar{background:var(--navy);color:#fff;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;z-index:10}
+.brand{font-size:1.25rem;font-weight:850}.brand span{color:#63dfb8}.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav button{background:transparent;color:#dbe5f1;padding:9px 12px}.nav button.active,.nav button:hover{background:#213b57;color:#fff}
+.btn-primary{background:var(--green);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-light{background:#edf3f9;color:var(--navy)}.btn-outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+main{max-width:1180px;margin:auto;padding:26px 20px 60px}.hero{background:linear-gradient(120deg,#10243a,#1c4770);color:#fff;border-radius:22px;padding:clamp(25px,5vw,55px);display:grid;grid-template-columns:1.4fr 1fr;gap:25px;align-items:center}
+.hero h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.06;margin:0 0 15px}.hero p{color:#d9e6f3;line-height:1.7}.hero .search{display:flex;background:#fff;padding:6px;border-radius:13px;gap:7px;margin-top:22px}.hero input{border:0;outline:0;min-width:0;flex:1;padding:10px}.search-results{display:none;margin:18px 0 24px}.search-results.show{display:block}.search-group{margin:14px 0}.search-hit{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}.search-hit button{margin-top:8px}.search-empty{padding:16px;color:var(--muted)}.hero-art{background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;padding:25px}.hero-art .big{font-size:3.5rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:16px}.stat{padding:18px}.stat strong{display:block;font-size:1.5rem;color:var(--navy)}.stat span,.meta{color:var(--muted);font-size:.9rem}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 15px}.section-head h2{margin:0;font-size:1.35rem}.section-head p{margin:5px 0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.panel{padding:20px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.filters select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;width:100%;color:var(--ink)}.filters select{width:auto;min-width:130px}
+.listing{border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:12px;background:#fff}.listing-top{display:flex;justify-content:space-between;gap:12px}.listing h3{margin:0 0 7px;font-size:1.05rem}.tag{display:inline-block;font-size:.75rem;font-weight:700;color:#0b7b5d;background:#e6f7f1;padding:5px 9px;border-radius:999px}.price{font-weight:800;color:var(--navy);margin:10px 0}.listing-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.listing-actions button{font-size:.85rem;padding:9px 12px}
+form{display:grid;gap:12px}.field label{display:block;font-weight:700;font-size:.87rem;margin-bottom:6px}.field textarea{min-height:85px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+footer{padding:25px 5%;text-align:center;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);background:#fff}.notice{padding:12px 14px;border-radius:10px;background:#fff7df;color:#795600;font-size:.85rem;line-height:1.5;margin:18px 0}
+.modal-backdrop{position:fixed;inset:0;background:#0a14238c;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.modal{background:#fff;border-radius:18px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal-head h2{margin:0}.close{background:#eef2f7;color:#344054}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#10243a;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:50;max-width:90%;box-shadow:0 8px 30px #0002}
+.account{display:flex;gap:8px;align-items:center;color:#e4edf7;font-size:.88rem}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-art{display:none}.layout{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.nav{width:100%}.stats{gap:8px}.stat{padding:13px}}
+@media(max-width:480px){main{padding:16px 12px 40px}.stats{grid-template-columns:1fr}.two{grid-template-columns:1fr}.hero .search{flex-direction:column}.filters select{flex:1;min-width:0}}
+#trustSection,#adminSection{margin-top:30px}.payment-note{background:#fff7df;border:1px solid #f4df9b;border-radius:10px;padding:12px;color:#795600;font-size:.85rem;line-height:1.5}.receipt{border:1px dashed #98a2b3;padding:16px;border-radius:12px;background:#fff}.status-pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#edf3f9;font-size:.78rem;font-weight:700}.rating{color:#b7791f;font-weight:800}.featured{border:2px solid #e6b84a;background:linear-gradient(120deg,#fffdf5,#fff)}.featured-label{display:inline-block;background:#fff0bf;color:#805b00;border-radius:99px;padding:5px 9px;font-size:.74rem;font-weight:800;margin-bottom:8px}
+
+/* DealBridge v5.1 mobile usability and accessibility polish */
+:focus-visible{outline:3px solid #63dfb8;outline-offset:2px}
+button{min-height:42px}
+input,select,textarea{max-width:100%}
+.listing-top{align-items:flex-start;flex-wrap:wrap}
+.listing-actions button{min-height:42px}
+@media(max-width:800px){
+  .topbar{position:relative;padding:14px 4%;gap:12px}
+  .nav{display:flex;flex-wrap:wrap;gap:6px}
+  .nav button{padding:10px 11px}
+  .section-head{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:600px){
+  main{padding:14px 10px 34px}
+  .hero{padding:22px 17px;border-radius:16px}
+  .hero h1{font-size:2rem}
+  .hero .search{width:100%}
+  .hero .search button{width:100%}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .filters select,.filters input{width:100%!important;min-width:0!important}
+  #clearFilters{grid-column:1/-1}
+  .panel{padding:14px}
+  .listing{padding:13px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat strong{font-size:1.25rem}
+  .modal-backdrop{padding:8px;align-items:flex-end}
+  .modal{width:100%;max-height:92vh;border-radius:16px 16px 10px 10px;padding:17px}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+  .filters{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .brand{font-size:1.1rem}
+  .nav button{font-size:.82rem;padding:9px}
+}
+
+/* DealBridge V10.0 visual refinement: premium, responsive marketplace UI */
+:root{--navy:#102b46;--blue:#2864dc;--green:#078568;--ink:#142235;--muted:#66768a;--line:#e4eaf1;--bg:#f3f6fa;--white:#fff;--shadow:0 12px 34px rgba(16,43,70,.07)}
+body{background:radial-gradient(ellipse at 12% 0%,#e8f3ff 0,transparent 34%),linear-gradient(180deg,#f7f9fc 0%,#f1f5f9 100%);color:var(--ink);letter-spacing:.002em}
+.topbar{padding:13px max(4%,calc((100% - 1320px)/2));background:rgba(13,35,58,.97);box-shadow:0 8px 28px rgba(11,31,51,.16);backdrop-filter:blur(14px)}
+.brand{font-size:1.38rem;letter-spacing:-.04em}.brand span{color:#65e0bb}.nav{gap:5px}.nav button{border-radius:10px;transition:background .18s ease,transform .18s ease}.nav button:hover{transform:translateY(-1px)}
+main{max-width:1260px;padding-top:30px}.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;padding:clamp(30px,5.5vw,68px);background:linear-gradient(118deg,#0d263f 0%,#17466c 58%,#087b70 130%);box-shadow:0 22px 55px rgba(16,43,70,.18)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}.hero:before{width:390px;height:390px;right:-120px;top:-190px;box-shadow:0 0 0 35px rgba(255,255,255,.025),0 0 0 75px rgba(255,255,255,.02)}.hero:after{width:210px;height:210px;right:18%;bottom:-160px;background:rgba(255,255,255,.035)}
+.hero h1{letter-spacing:-.055em;font-weight:850}.hero p{max-width:620px;font-size:1.03rem}.hero .tag{letter-spacing:.08em;font-size:.72rem;padding:7px 11px}.hero .search{box-shadow:0 12px 30px rgba(0,0,0,.14);padding:7px;border-radius:14px}.hero .search input{font-size:.96rem;padding:12px}.hero-art{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px rgba(255,255,255,.12)}.hero-art .big{font-size:4.2rem}
+.stats{gap:16px;margin:24px 0}.stat,.panel{border-color:#e6ecf3;border-radius:17px;box-shadow:var(--shadow)}.stat{padding:20px 22px;transition:transform .2s ease,box-shadow .2s ease}.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(16,43,70,.11)}.stat strong{font-size:1.65rem;letter-spacing:-.04em;color:#153653}.stat span{display:block;margin-top:3px}
+.section-head{margin:34px 0 16px}.section-head h2{font-size:1.48rem;letter-spacing:-.035em;color:#152d46}.section-head p{font-size:.92rem}.panel{padding:22px}.listing{border-color:#e7edf4;border-radius:15px;padding:18px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.listing:hover{transform:translateY(-2px);border-color:#c8d8e8;box-shadow:0 12px 28px rgba(16,43,70,.07)}.listing h3{letter-spacing:-.015em}.tag{letter-spacing:.015em}.price{font-size:1.02rem;color:#0a705c}
+button{transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}.btn-primary,.btn-blue{box-shadow:0 5px 13px rgba(15,120,101,.13)}.btn-primary:hover,.btn-blue:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,80,120,.16)}.btn-light,.btn-outline{transition:background .18s ease,border-color .18s ease}.btn-outline:hover,.btn-light:hover{background:#eaf1f8;border-color:#cfdae7}
+input,select,textarea{transition:border-color .18s ease,box-shadow .18s ease}input:focus,select:focus,textarea:focus{outline:none;border-color:#4d8ce8!important;box-shadow:0 0 0 3px rgba(40,100,220,.11)}
+.notice{border:1px solid #f0dfa8;border-radius:13px;padding:14px 16px}.empty{background:linear-gradient(135deg,#fbfdff,#f7f9fc);border-color:#dce5ef;border-radius:14px}.modal{box-shadow:0 24px 80px rgba(5,20,38,.28)}.toast{box-shadow:0 12px 34px rgba(5,20,38,.22)}
+footer{margin-top:34px;padding:32px 5%;background:#102b46;color:#c8d7e5;border:0}footer:after{content:"A better way to discover suppliers, compare offers and build business relationships.";display:block;margin-top:8px;color:#91a9bf;font-size:.82rem}
+@media(max-width:800px){main{padding-top:18px}.topbar{background:#102b46}.hero{border-radius:19px}.panel{padding:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+
+/* DealBridge V10.0 — Aurora colour & typography edition */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{
+ --navy:#10233f;--blue:#3867f4;--green:#079b83;--ink:#17243a;--muted:#68778d;
+ --line:#e4eaf3;--bg:#f5f7fc;--white:#fff;
+ --aurora:linear-gradient(120deg,#3768f5 0%,#7655e8 48%,#09a88c 100%);
+ --warm:linear-gradient(120deg,#ffb45e,#ff7c78);
+ --shadow:0 14px 38px rgba(30,48,90,.09)
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 8% 3%,rgba(104,151,255,.15),transparent 30%),radial-gradient(ellipse at 95% 18%,rgba(37,201,169,.10),transparent 27%),#f6f8fd;color:var(--ink)}
+h1,h2,h3,h4,.brand,.stat strong{font-family:'Manrope','DM Sans',sans-serif}
+h2,h3{letter-spacing:-.035em}
+.topbar{background:linear-gradient(105deg,#101f3b 0%,#1a3760 58%,#145d61 120%);border-bottom:1px solid rgba(255,255,255,.13);box-shadow:0 10px 30px rgba(13,30,61,.2)}
+.brand{font-size:1.48rem;font-weight:800;letter-spacing:-.065em}.brand span{background:linear-gradient(90deg,#6ee7c2,#a8f2dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav button{font-weight:700;border:1px solid transparent;transition:all .2s ease}.nav button.active{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.17);color:#fff}.nav button:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.account{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:999px}
+main{max-width:1300px}
+.hero{background:linear-gradient(116deg,#172d54 0%,#3156a8 48%,#087f79 110%);box-shadow:0 24px 65px rgba(42,75,150,.22);border:1px solid rgba(255,255,255,.2)}
+.hero h1{font-size:clamp(2.35rem,5vw,4.1rem);font-weight:800;letter-spacing:-.075em;line-height:1.02;text-wrap:balance}.hero h1 strong,.hero h1 span{color:#9af0d5}.hero p{font-size:1.06rem;line-height:1.8;color:#e3edff}.hero .search{border:1px solid rgba(255,255,255,.42);box-shadow:0 14px 34px rgba(5,20,55,.24)}
+.hero-art{border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.055));backdrop-filter:blur(10px)}.hero-art .big{filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+.btn-primary{background:linear-gradient(115deg,#079b83,#13b99a);box-shadow:0 7px 18px rgba(7,155,131,.2)}.btn-blue{background:linear-gradient(115deg,#3867f4,#7655e8);box-shadow:0 7px 18px rgba(56,103,244,.2)}
+.btn-primary:hover,.btn-blue:hover{filter:saturate(1.18) brightness(1.05);transform:translateY(-2px)}
+.btn-light{background:linear-gradient(120deg,#edf3ff,#e8faf5);color:#25436a}.btn-outline{border-color:#d9e2f0;background:linear-gradient(180deg,#fff,#f8faff)}
+.stat,.panel{border:1px solid rgba(218,227,241,.9);box-shadow:var(--shadow);background:rgba(255,255,255,.94);backdrop-filter:blur(8px)}
+.stat{position:relative;overflow:hidden}.stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--aurora)}.stat strong{font-size:1.8rem;font-weight:800;background:linear-gradient(100deg,#263f75,#078d81);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-head h2{font-weight:800;font-size:1.55rem;color:#1a2b4c}.section-head p{line-height:1.6}
+.listing{position:relative;border:1px solid #e5eaf4;background:linear-gradient(155deg,#fff 0%,#fcfdff 100%);box-shadow:0 5px 18px rgba(29,48,87,.035)}.listing:hover{border-color:#b9c9f7;box-shadow:0 16px 34px rgba(46,76,150,.11)}.listing h3{font-weight:800;color:#20365d}.price{font-family:'Manrope',sans-serif;font-weight:800;color:#078873}.tag{background:linear-gradient(110deg,#e1fbf3,#e9f0ff);color:#087d70;border:1px solid #d4f1e8}
+.featured{border:2px solid #f1c66d;background:linear-gradient(135deg,#fffaf0,#fff 60%,#f5f8ff);box-shadow:0 10px 28px rgba(197,145,47,.1)}.featured-label{background:var(--warm);color:#542b22;box-shadow:0 4px 12px rgba(255,130,111,.16)}
+.filters select,.field input,.field select,.field textarea{border-color:#dce4f0;background:#fbfcff;border-radius:12px}.filters select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#6688f5!important;box-shadow:0 0 0 4px rgba(88,117,239,.12)}
+.modal{border:1px solid rgba(255,255,255,.7);box-shadow:0 28px 90px rgba(15,28,58,.34)}.modal-head h2{font-family:'Manrope',sans-serif;font-weight:800;color:#1b3158}.toast{background:linear-gradient(110deg,#172d54,#087f79);font-weight:700}
+.notice{background:linear-gradient(110deg,#fff8e9,#fffdf7);border:1px solid #f2dfb2;color:#775317}.payment-note{background:linear-gradient(110deg,#fff8e9,#fffdf7)}
+.empty{background:linear-gradient(140deg,#f8faff,#f0fbf8);border-color:#d6e2f0}
+footer{background:linear-gradient(105deg,#101f3b,#1c3b64 60%,#145d61);color:#d5e4f5}footer:after{color:#9eb8d2}
+:focus-visible{outline:3px solid #8b7cff;outline-offset:3px}
+@media(max-width:800px){.topbar{background:linear-gradient(105deg,#101f3b,#1b4565)}.hero h1{font-size:clamp(2.1rem,8vw,3.2rem)}}
+@media(prefers-reduced-motion:no-preference){.panel,.stat,.listing{animation:rise-in .45s ease both}@keyframes rise-in{from{opacity:.0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}
+
+
+/* Four-page DealBridge layout. The full shared app remains loaded so existing
+   Supabase workflows and event handlers continue to work across pages. */
+.page-link{display:inline-flex;align-items:center;padding:10px 13px;border-radius:10px;color:#e5eefb;font-weight:750;border:1px solid transparent;transition:.2s}
+.page-link:hover,.page-link.active{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.18);color:#fff}
+body[data-page="home"] #marketSection,body[data-page="home"] #suppliersSection,body[data-page="home"] #requestsSection,body[data-page="home"] #dealsSection,body[data-page="home"] #supportSection,body[data-page="home"] #trustSection,body[data-page="home"] #growthSection,body[data-page="home"] #adminSection{display:none!important}
+body[data-page="marketplace"] #revenueSection,body[data-page="marketplace"] #hero,body[data-page="marketplace"] #globalSearchResults,body[data-page="marketplace"] .stats,body[data-page="marketplace"] #statusNotice,body[data-page="marketplace"] #requestsSection,body[data-page="marketplace"] #dealsSection,body[data-page="marketplace"] #supportSection,body[data-page="marketplace"] #trustSection,body[data-page="marketplace"] #growthSection,body[data-page="marketplace"] #adminSection{display:none!important}
+body[data-page="requests"] #revenueSection,body[data-page="requests"] #hero,body[data-page="requests"] #globalSearchResults,body[data-page="requests"] .stats,body[data-page="requests"] #statusNotice,body[data-page="requests"] #marketSection,body[data-page="requests"] #suppliersSection,body[data-page="requests"] #dealsSection,body[data-page="requests"] #supportSection,body[data-page="requests"] #trustSection,body[data-page="requests"] #growthSection,body[data-page="requests"] #adminSection{display:none!important}
+body[data-page="dashboard"] #hero,body[data-page="dashboard"] #globalSearchResults,body[data-page="dashboard"] .stats,body[data-page="dashboard"] #statusNotice,body[data-page="dashboard"] #marketSection,body[data-page="dashboard"] #suppliersSection,body[data-page="dashboard"] #requestsSection{display:none!important}
+.page-intro{max-width:1120px;margin:30px auto 18px;padding:0 5%}.page-intro h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 7px;color:var(--navy)}.page-intro p{color:var(--muted);margin:0}
+@media(max-width:800px){.page-link{padding:8px 10px;font-size:.82rem}}
+
+.listing-photo{display:block;width:100%;height:210px;object-fit:cover;border-radius:12px;margin:0 0 14px;background:#f0f3f7}.detail-photo{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin:0 0 16px;background:#f5f7fa}.photo-preview img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:10px;background:#f4f6f9}.photo-preview{margin-top:8px}
+</style>
+</head>
+<body data-page="home">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<header class="topbar">
+  <a class="brand" href="#">Deal<span>Bridge</span> <small style="font-size:.68rem;font-weight:500;color:#c6d5e5">UGANDA</small></a>
+  <nav class="nav" aria-label="Main navigation">
+    <a class="page-link active" aria-current="page" data-page-link="home" href="#home">Home</a>
+    <a class="page-link" data-page-link="marketplace" href="#marketplace">Marketplace</a>
+    <a class="page-link" data-page-link="requests" href="#requests">Requests</a>
+    <a class="page-link" data-page-link="dashboard" href="#dashboard">My Dashboard</a>
+    <a class="page-link" href="index.html#revenueSection">Promote business</a>
+    <button class="btn-outline" id="notificationsBtn" type="button" style="position:relative">🔔 Notifications <span id="notificationBadge" style="display:none;background:#dc2626;color:#fff;border-radius:99px;padding:2px 6px;font-size:.72rem">0</span></button>
+    <button class="btn-primary" id="accountBtn">Sign in / Register</button>
+  </nav>
+</header>
+<main id="mainContent">
+<section class="friendly-guide" aria-label="Page guide"><h2>Welcome to DealBridge</h2><p>A simple place to find suppliers, share what you need and manage business conversations.</p><div class="guide-steps"><div><b>1</b><strong>Explore</strong><span>Browse products and services.</span></div><div><b>2</b><strong>Connect</strong><span>Sign in to contact a business or post a request.</span></div><div><b>3</b><strong>Agree safely</strong><span>Confirm price, quality and delivery before proceeding.</span></div></div></section>
+<section class="hero" id="hero">
+  <div><div class="tag" style="background:#d8fff1">BUSINESS MADE EASIER</div>
+    <h1>Find partners.<br>Make better deals.</h1>
+    <p>Discover suppliers, publish what your business needs, compare offers and connect with people ready to work.</p>
+    <div class="search"><input id="heroSearch" placeholder="Search products, services or suppliers..." aria-label="Search marketplace"><button class="btn-primary" id="searchBtn">Search</button></div>
+  </div>
+  <div class="hero-art"><div class="big">🤝</div><h2>One place to do business</h2><p>Find opportunities and move from request to agreement.</p></div>
+</section>
+<section id="globalSearchResults" class="panel search-results" aria-live="polite"></section>
+<div class="stats"><div class="stat"><strong id="listingCount">0</strong><span>Marketplace listings</span></div><div class="stat"><strong id="requestCount">0</strong><span>Open requests</span></div><div class="stat"><strong id="dealCount">0</strong><span>Your deals</span></div></div>
+<div class="notice" id="statusNotice">Discover verified business opportunities, compare supplier offers and manage conversations in one place. Always confirm important details directly with the other party. Payments are arranged independently between the parties.</div>
+
+<section id="marketSection">
+ <div class="section-head"><div><h2>Explore the marketplace</h2><p>Products and services offered by businesses.</p></div><button class="btn-blue" id="addListingBtn">+ List an item</button></div>
+ <div class="layout">
+  <div class="panel"><div class="filters"><select id="categoryFilter"><option value="">All categories</option><option>Agriculture</option><option>Construction</option><option>Technology</option><option>Furniture</option><option>Transport</option><option>Services</option><option>Other</option></select><input id="locationFilter" aria-label="Filter by district or location" placeholder="District / location" style="min-width:130px;flex:1;padding:10px;border:1px solid var(--line);border-radius:9px"><input id="minPriceFilter" type="number" min="0" placeholder="Min UGX" aria-label="Minimum price" style="width:110px;padding:10px;border:1px solid var(--line);border-radius:9px"><input id="maxPriceFilter" type="number" min="0" placeholder="Max UGX" aria-label="Maximum price" style="width:110px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="sortFilter"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><button class="btn-light" id="clearFilters" type="button">Clear filters</button></div><div id="listings"><div class="empty">Loading marketplace…</div></div></div>
+  <aside class="panel"><h2 style="margin-top:0">Post a request</h2><p class="meta">Tell suppliers what you need. They can send offers.</p>
+   <form id="requestForm"><div class="field"><label for="reqTitle">What do you need?</label><input id="reqTitle" required maxlength="90" placeholder="e.g. 100 bags of maize flour"></div>
+    <div class="two"><div class="field"><label for="reqCategory">Category</label><select id="reqCategory"><option>Agriculture</option><option>Construction</option><option>Technology</option><option>Furniture</option><option>Transport</option><option>Services</option><option>Other</option></select></div><div class="field"><label for="reqBudget">Budget (UGX)</label><input id="reqBudget" type="number" min="0" placeholder="Optional"></div></div>
+    <div class="field"><label for="reqLocation">Delivery/location</label><input id="reqLocation" required maxlength="80" placeholder="e.g. Masaka"></div>
+    <div class="field"><label for="reqDetails">Details</label><textarea id="reqDetails" required maxlength="1000" placeholder="Quantity, quality, delivery date…"></textarea></div><button class="btn-primary">Publish request</button>
+   </form>
+  </aside>
+ </div>
+ <div class="section-head"><div><h2>Recommended for you</h2><p>Suggestions based on your saved listings and recent browsing on this device.</p></div><button class="btn-light" id="refreshRecommendations" type="button">Refresh</button></div>
+ <div class="panel" id="recommendations"><div class="empty">Browse or save listings to get recommendations.</div></div>
+</section>
+<section id="suppliersSection"><div class="section-head"><div><h2>Supplier directory</h2><p>Discover businesses and browse their active products and services.</p></div><span class="tag" id="supplierCount">0 suppliers</span></div><div class="panel" id="supplierDirectory"><div class="empty">Loading suppliers…</div></div></section>
+<section id="requestsSection"><div class="section-head"><div><h2>Latest business requests</h2><p>Opportunities posted by customers.</p></div></div><div class="panel" id="requestsList"><div class="empty">Loading requests…</div></div><div class="section-head"><div><h2>Offers & responses</h2><p>Compare supplier offers on your requests, or track offers you have sent.</p></div></div><div class="panel" id="offersList"><div class="empty">Sign in to view your offers.</div></div></section>
+<section id="dealsSection"><div class="section-head"><div><h2>My deals and messages</h2><p>Your private inquiries, offers and deal discussions.</p></div></div><div class="panel" id="dealsList"><div class="empty">Sign in to see your deals.</div></div></section>
+
+<section id="revenueSection">
+ <div class="section-head"><div><h2>Grow your business with DealBridge</h2><p>Promote your business to customers actively looking for products and services.</p></div><span class="tag">Paid business services</span></div>
+ <div class="layout">
+  <div class="panel">
+   <h3>Promotion options</h3>
+   <div class="listing"><div class="listing-top"><strong>Featured listing · 7 days</strong><span class="price">UGX 15,000</span></div><p class="small">Give one product or service stronger visibility in the marketplace.</p></div>
+   <div class="listing"><div class="listing-top"><strong>Featured listing · 30 days</strong><span class="price">UGX 40,000</span></div><p class="small">Keep a selected listing featured for a longer campaign.</p></div>
+   <div class="listing"><div class="listing-top"><strong>Business spotlight</strong><span class="price">UGX 30,000</span></div><p class="small">A dedicated promotional feature for your business.</p></div>
+   <div class="listing"><div class="listing-top"><strong>Homepage sponsored banner · 7 days</strong><span class="price">UGX 75,000</span></div><p class="small">A sponsored placement for a business campaign or offer.</p></div>
+   <div class="listing"><div class="listing-top"><strong>Business Pro · 1 month</strong><span class="price">UGX 50,000</span></div><p class="small">A proposed monthly enhanced business profile and promotion package.</p></div>
+   <p class="small">These are suggested launch prices, not fixed payment demands. DealBridge will confirm availability, final price and terms before any payment is made.</p>
+  </div>
+  <div class="panel">
+   <h3>Request a paid promotion</h3><p class="small">Submit your interest. DealBridge will contact you to confirm the campaign and payment instructions.</p>
+   <form id="revenueRequestForm">
+    <div class="field"><label>Service</label><select name="service_code" required><option value="featured_7">Featured listing · 7 days — UGX 15,000</option><option value="featured_30">Featured listing · 30 days — UGX 40,000</option><option value="business_spotlight">Business spotlight — UGX 30,000</option><option value="sponsored_banner">Homepage sponsored banner · 7 days — UGX 75,000</option><option value="business_pro">Business Pro · 1 month — UGX 50,000</option><option value="custom_ad">Custom advertising campaign — request a quote</option></select></div>
+    <div class="field"><label>Listing ID (optional, for featured listings)</label><input name="listing_id" type="number" min="1" placeholder="Enter your listing ID if applicable"></div>
+    <div class="field"><label>Business contact phone</label><input name="contact_phone" type="tel" required maxlength="25" placeholder="e.g. 07XX XXX XXX"></div>
+    <div class="field"><label>Campaign details</label><textarea name="details" maxlength="1000" placeholder="Business name, target customers, dates and what you want promoted..."></textarea></div>
+    <button class="btn-primary" type="submit">Submit promotion request</button>
+   </form>
+   <p class="small">No money is collected on this form. Do not send money until you receive an official quote and verify the payment instructions directly with DealBridge.</p>
+  </div>
+ </div>
+ <div class="section-head"><div><h2>Your promotion requests</h2><p>Track quotes and campaign status.</p></div><button class="btn-light" id="refreshRevenueRequests" type="button">Refresh</button></div>
+ <div class="panel" id="myRevenueRequests"><div class="empty">Sign in to view your promotion requests.</div></div>
+</section>
+
+<section id="supportSection"><div class="section-head"><div><h2>Help & Support Centre</h2><p>Contact DealBridge support, follow your requests and share feedback.</p></div></div>
+<div class="layout"><div class="panel"><h3>Create a support ticket</h3><p class="small">Describe an account, website or marketplace problem. Do not include passwords, PINs or sensitive identity documents.</p>
+<form id="supportTicketForm"><div class="field"><label>Topic</label><select name="category" required><option value="account">Account access</option><option value="listing">Listings or marketplace</option><option value="deal">Deals or messaging</option><option value="safety">Safety or trust concern</option><option value="technical">Technical problem</option><option value="other">Other</option></select></div><div class="field"><label>Subject</label><input name="subject" required maxlength="120"></div><div class="field"><label>Describe the issue</label><textarea name="message" required maxlength="2000"></textarea></div><button class="btn-primary">Submit support ticket</button></form></div>
+<div class="panel"><h3>Send feedback</h3><p class="small">Share an idea or tell us what could be improved.</p><form id="feedbackForm"><div class="field"><label>Feedback type</label><select name="feedback_type"><option value="suggestion">Suggestion</option><option value="experience">User experience</option><option value="bug">Report a bug</option><option value="other">Other</option></select></div><div class="field"><label>Your feedback</label><textarea name="message" required maxlength="1500"></textarea></div><button class="btn-blue">Send feedback</button></form></div></div>
+<div class="section-head"><div><h2>Your support requests</h2><p>View responses and reply to support staff.</p></div><button class="btn-light" id="refreshSupport" type="button">Refresh</button></div><div class="panel" id="mySupportTickets"><div class="empty">Sign in to view your support requests.</div></div>
+</section>
+<section id="trustSection"><div class="section-head"><div><h2>Trust Centre</h2><p>Business verification, completed-deal reviews and community reporting.</p></div></div><div class="layout"><div class="panel"><h3>Supplier verification</h3><p class="small">Suppliers can submit a business verification request. Documents are stored in a private bucket and reviewed by an administrator.</p><button class="btn-blue" id="verifyBtn">Apply for verification</button><div id="verificationStatus" class="small" style="margin-top:12px">Sign in to view your application.</div></div><div class="panel"><h3>Report a concern</h3><p class="small">Report suspicious listings, accounts or conduct. Reports are private and reviewed by administrators.</p><button class="btn-outline" id="reportBtn">Submit a report</button></div></div><div class="section-head"><div><h2>Supplier ratings</h2><p>Reviews are available only after a deal is completed by both participants.</p></div></div><div class="panel" id="reviewsList"><div class="empty">Sign in to view supplier reviews.</div></div></section>
+<section id="growthSection"><div class="section-head"><div><h2>Business Community</h2><p>Follow suppliers, save listings and discover business announcements.</p></div></div>
+<div class="layout"><div class="panel"><h3>Publish a business announcement</h3><p class="small">Suppliers can share business updates, new stock or service information.</p>
+<form id="announcementForm"><div class="field"><label>Announcement title</label><input name="title" required maxlength="100" placeholder="e.g. New stock available"></div><div class="field"><label>Message</label><textarea name="body" required maxlength="1000" placeholder="Tell customers what's new..."></textarea></div><button class="btn-primary">Publish announcement</button></form>
+</div><div class="panel"><h3>Recently viewed listings</h3><div id="recentListings" class="empty">Listings you open will appear here on this device.</div></div></div>
+<div class="section-head"><div><h2>Business announcements</h2><p>Updates shared by suppliers you may be interested in.</p></div><button class="btn-light" id="refreshAnnouncements" type="button">Refresh</button></div><div class="panel" id="announcementsList"><div class="empty">Sign in to load announcements.</div></div>
+<div class="section-head"><div><h2>Your saved listings</h2><p>Keep useful products and services close at hand.</p></div></div><div class="panel" id="favoritesList"><div class="empty">Sign in to view saved listings.</div></div>
+</section>
+<section id="adminSection" class="hidden"><div class="section-head"><div><h2>Administration</h2><p>Restricted tools for approved DealBridge administrators.</p></div><span class="tag">Admin only</span></div>
+<div class="section-head"><div><h2>Business overview</h2><p>Live counts from your DealBridge database. These are marketplace activity metrics, not financial revenue.</p></div><button class="btn-light" id="refreshAnalytics" type="button">Refresh figures</button></div>
+<div class="stats" id="adminAnalytics"><div class="stat"><strong>—</strong><span>Loading business data…</span></div></div>
+<div class="panel" style="margin-bottom:14px"><h3>Supplier performance snapshot</h3><p class="small">Based on completed deals and submitted customer reviews.</p><div id="supplierPerformance" class="empty">Loading supplier performance…</div></div>
+<div class="panel"><h3>Verification applications</h3><div id="adminVerifications" class="empty">Loading…</div></div><div class="panel" style="margin-top:14px"><h3>Community reports</h3><div id="adminReports" class="empty">Loading…</div></div><div class="panel"><h3>Deal dispute centre</h3><p class="small">Review disputes raised by deal participants and record an outcome.</p><div id="adminDisputes" class="empty">Loading…</div></div><div class="panel" style="margin-top:14px"><h3>Promotion requests</h3><p class="small">Review free requests to feature marketplace listings. Featured placement is manually controlled by administrators; no payment is collected.</p><div id="adminPromotions" class="empty">Loading…</div></div><div class="panel" style="margin-top:14px"><h3>Paid promotion & advertising requests</h3><p class="small">Review requests, set a quote and update status. Mark as paid only after independently verifying the payment in your official business account.</p><div id="adminRevenueRequests" class="empty">Loading…</div></div>
+<div class="panel" style="margin-top:14px"><h3>Customer support tickets</h3><p class="small">Review requests and respond to users.</p><div id="adminSupportTickets" class="empty">Loading support tickets…</div></div>
+<div class="panel" style="margin-top:14px"><h3>Customer feedback</h3><div id="adminFeedback" class="empty">Loading feedback…</div></div>
+</section>
+</main>
+<footer>© <span id="year"></span> DealBridge Uganda · Connect. Negotiate. Close Deals.</footer>
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Account</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* Supabase credentials are entered in the on-screen setup form and saved in this browser. */
+const SUPABASE_URL = localStorage.getItem("dealbridge_supabase_url") || "https://ebkoornrvlsvkdqphnvc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = localStorage.getItem("dealbridge_supabase_publishable_key") || "";
+const CONFIGURED = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 10;
+const db = CONFIGURED ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+let currentUser = null, currentProfile = null, listings = [], requests = [], myDeals = [], searchProfiles = [], supplierProfiles = [], offers = [], myRequestMap = new Map(), userNotifications = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => n ? new Intl.NumberFormat("en-UG",{style:"currency",currency:"UGX",maximumFractionDigits:0}).format(n) : "Negotiable";
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",3200)}
+function openModal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modalBackdrop").style.display="flex"}
+function closeModal(){$("modalBackdrop").style.display="none"}
+function showSupabaseSetup(){openModal("Connect DealBridge to Supabase", `
+ <p class="small">Paste the Project URL and the Publishable key from your Supabase project settings. These are browser-side credentials intended for the website. Never paste a secret or service_role key here.</p>
+ <form id="supabaseSetupForm">
+  <div class="field"><label>Supabase Project URL</label><input name="url" type="url" required placeholder="https://your-project.supabase.co" value="${esc(SUPABASE_URL)}"></div>
+  <div class="field"><label>Publishable key</label><textarea name="key" required placeholder="Paste your sb_publishable_... key">${esc(SUPABASE_PUBLISHABLE_KEY)}</textarea></div>
+  <button class="btn-primary">Save and connect</button>
+ </form>
+ <p class="small">After saving, this page reloads and tries to connect. You can clear browser site data to remove the saved values from this device.</p>`)}
+$("modalBody").addEventListener("submit",e=>{if(e.target.id!=="supabaseSetupForm")return;e.preventDefault();const f=new FormData(e.target);const url=String(f.get("url")).trim(),key=String(f.get("key")).trim();if(!url.startsWith("https://")||!url.includes("supabase.co")){toast("Enter the Project URL shown in Supabase.");return}if(!key){toast("Paste your Supabase Publishable key.");return}localStorage.setItem("dealbridge_supabase_url",url);localStorage.setItem("dealbridge_supabase_publishable_key",key);location.reload()});
+$("closeModal").onclick=closeModal;$("modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
+function requireLogin(){if(!currentUser){showAuth();return false}return true}
+function showAuth(){openModal("DealBridge account",`
+ <form id="authForm"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+ <div class="field"><label>Password (at least 8 characters)</label><input name="password" type="password" minlength="8" required autocomplete="current-password"></div>
+ <div class="two"><button class="btn-primary" type="submit" name="mode" value="login">Log in</button><button class="btn-blue" type="submit" name="mode" value="register">Create account</button></div></form>
+ <p class="small">New accounts may need email confirmation. Use a real email address you can access.</p>
+ <button class="btn-light" id="resetPassword" type="button">Send password reset email</button>`)}
+$("accountBtn").onclick=()=>currentUser?showProfile():showAuth();
+async function authSubmit(e){if(e.target.id!=="authForm")return;e.preventDefault();if(!db){toast("Add your Supabase URL and publishable key first.");return}
+ const f=new FormData(e.target),email=f.get("email"),password=f.get("password"),mode=e.submitter?.value||"login";
+ const result=mode==="register"?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+ if(result.error){toast(result.error.message);return}
+ if(mode==="register"&&!result.data.session){closeModal();toast("Check your email to confirm your account, then log in.");return}
+ closeModal();await refreshSession();toast(mode==="register"?"Account created. Complete your profile.":"Welcome back!");
+}
+$("modalBody").addEventListener("submit",authSubmit);
+$("modalBody").addEventListener("click",async e=>{if(e.target.id==="resetPassword"){const email=$("modalBody").querySelector('[name="email"]').value;if(!email){toast("Enter your email first.");return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href});toast(error?error.message:"Password reset email sent.")}});
+function showProfile(){openModal("Business profile",`<form id="profileForm">
+ <div class="field"><label>Full name</label><input name="full_name" maxlength="100" required value="${esc(currentProfile?.full_name||"")}"></div>
+ <div class="field"><label>Business name</label><input name="business_name" maxlength="120" value="${esc(currentProfile?.business_name||"")}"></div>
+ <div class="two"><div class="field"><label>Account type</label><select name="role"><option value="buyer" ${currentProfile?.role==="buyer"?"selected":""}>Buyer</option><option value="supplier" ${currentProfile?.role==="supplier"?"selected":""}>Supplier</option><option value="both" ${currentProfile?.role==="both"?"selected":""}>Buyer and supplier</option></select></div><div class="field"><label>Location</label><input name="location" maxlength="100" value="${esc(currentProfile?.location||"")}" placeholder="e.g. Kampala"></div></div>
+ <button class="btn-primary">Save profile</button></form><hr><button class="btn-outline" id="logoutBtn" type="button">Log out</button>`)}
+$("modalBody").addEventListener("submit",async e=>{if(e.target.id!=="profileForm")return;e.preventDefault();const f=new FormData(e.target);const {error}=await db.from("profiles").upsert({id:currentUser.id,full_name:f.get("full_name"),business_name:f.get("business_name"),role:f.get("role"),location:f.get("location"),updated_at:new Date().toISOString()});if(error){toast(error.message);return}await loadProfile();closeModal();toast("Profile saved.")});
+$("modalBody").addEventListener("click",async e=>{if(e.target.id==="logoutBtn"){const {error}=await db.auth.signOut();if(error)toast(error.message);else{closeModal();await refreshSession();toast("Logged out.")}}});
+async function refreshSession(){if(!db){$("statusNotice").textContent="Setup required: create your Supabase project, run supabase-schema.sql, then add your project URL and publishable key in index.html.";return}
+ const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;
+ if(currentUser){await loadProfile()}else currentProfile=null;
+ $("accountBtn").textContent=currentUser?(currentProfile?.full_name||"My account"):"Sign in / Register";
+ $("statusNotice").textContent=currentUser?"You are signed in. Listings and requests are shared with other DealBridge users.":"You are browsing publicly. Sign in to publish listings, post requests, make offers and message deal participants.";
+ await loadAll();
+ await loadNotifications();
+ await checkAdmin();
+ await loadVerificationStatus();
+ await loadReviews();
+ await loadDisputes();
+ await loadSupport();
+ await loadMyRevenueRequests();
+ recommendListings();
+ if(isDealBridgeAdmin){await loadAdminDashboard();await loadAdminSupport();}
+}
+async function loadNotifications(){
+ if(!currentUser){userNotifications=[];renderNotifications();return}
+ const {data,error}=await db.from("notifications").select("id,title,body,type,related_id,is_read,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error){console.warn("Notifications could not load:",error.message);return}
+ userNotifications=data||[];renderNotifications();
+}
+function renderNotifications(){
+ const badge=$("notificationBadge");if(!badge)return;
+ const unread=userNotifications.filter(n=>!n.is_read).length;
+ badge.textContent=unread>99?"99+":String(unread);badge.style.display=unread?"inline-block":"none";
+}
+async function showNotifications(){
+ if(!requireLogin())return;
+ await loadNotifications();
+ const html=userNotifications.length?userNotifications.map(n=>`<article class="listing"><div class="listing-top"><strong>${esc(n.title)}</strong><span class="tag">${n.is_read?"Read":"New"}</span></div><p>${esc(n.body)}</p><small class="meta">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?`<div class="listing-actions"><button class="btn-light" data-notification-read="${n.id}">Mark as read</button></div>`:""}</article>`).join(""):'<div class="empty">No notifications yet. New offers, messages and deal updates will appear here.</div>';
+ openModal("Notifications",`<div id="notificationItems">${html}</div><div class="listing-actions"><button class="btn-light" id="markAllNotificationsRead">Mark all as read</button><button class="btn-outline" id="refreshNotifications">Refresh</button></div>`);
+}
+async function markNotificationRead(id){const {error}=await db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",currentUser.id);if(error){toast(error.message);return}await showNotifications()}
+$("notificationsBtn").addEventListener("click",showNotifications);
+$("modalBody").addEventListener("click",async e=>{
+ const read=e.target.closest("[data-notification-read]");
+ if(read){await markNotificationRead(read.dataset.notificationRead);return}
+ if(e.target.id==="markAllNotificationsRead"){
+  const {error}=await db.from("notifications").update({is_read:true}).eq("user_id",currentUser.id).eq("is_read",false);
+  if(error)toast(error.message);else{toast("All notifications marked as read.");await showNotifications()}return;
+ }
+ if(e.target.id==="refreshNotifications")await showNotifications();
+});
+async function loadProfile(){const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error){console.error(error);return}currentProfile=data}
+async function loadAll(){
+ if(!db){$("listings").innerHTML='<div class="empty">Connect Supabase to load the live marketplace.</div>';$ ("requestsList").innerHTML='<div class="empty">Connect Supabase to load live requests.</div>';renderDeals();return}
+ const [l,r]=await Promise.all([
+  db.from("listings").select("*").eq("status","active").order("created_at",{ascending:false}),
+  db.from("requests").select("*").eq("status","open").order("created_at",{ascending:false})
+ ]);
+ if(l.error){console.error("Listings load error:",l.error);listings=[];$("listings").innerHTML='<div class="empty">Could not load listings: '+esc(l.error.message)+'</div>';}
+ else listings=l.data||[];
+ if(r.error){console.error("Requests load error:",r.error);requests=[];$("requestsList").innerHTML='<div class="empty">Could not load requests: '+esc(r.error.message)+'</div>';}
+ else requests=r.data||[];
+ // Load supplier directory profiles. Public profile RLS should allow reading these business fields.
+ const {data:supRows,error:supError}=await db.from("profiles").select("id,full_name,business_name,role,location").in("role",["supplier","both"]).order("business_name",{ascending:true});
+ if(supError){console.warn("Supplier directory load error:",supError);supplierProfiles=[];$ ("supplierDirectory").innerHTML=`<div class="empty">Could not load suppliers: ${esc(supError.message)}</div>`;}
+ else supplierProfiles=supRows||[];
+ renderSuppliers();
+ // Fetch profile cards separately. This avoids relying on a foreign-key relationship
+ // between listings/requests and profiles that may not exist in an existing database.
+ const profileIds=[...new Set([...listings.map(x=>x.owner_id),...requests.map(x=>x.buyer_id)].filter(Boolean))];
+ searchProfiles=[];
+ if(profileIds.length){
+  const {data:profileRows,error:profileError}=await db.from("profiles").select("id,full_name,business_name").in("id",profileIds);
+  if(profileError)console.warn("Profile names could not be loaded:",profileError);
+  const profileMap=new Map((profileRows||[]).map(p=>[p.id,p]));
+  searchProfiles=[...new Map([...(profileRows||[]),...supplierProfiles].map(p=>[p.id,p])).values()];
+  listings=listings.map(x=>({...x,profiles:profileMap.get(x.owner_id)||null}));
+  requests=requests.map(x=>({...x,profiles:profileMap.get(x.buyer_id)||null}));
+ }
+ await loadOffers();renderListings();renderRequests();renderGlobalSearch();await loadDeals();if(currentUser)await loadGrowth();
+}
+function renderSuppliers(){
+ const box=$("supplierDirectory");
+ $("supplierCount").textContent=`${supplierProfiles.length} suppliers`;
+ if(!supplierProfiles.length){box.innerHTML='<div class="empty">No supplier profiles are available yet. Businesses can appear here after setting their account type to Supplier or Buyer and supplier.</div>';return}
+ box.innerHTML=supplierProfiles.map(p=>{const count=listings.filter(x=>String(x.owner_id)===String(p.id)).length;return `<article class="listing"><div class="listing-top"><div><h3>${esc(p.business_name||p.full_name||"Business")}</h3><div class="meta">${esc(p.full_name||"")}</div></div><span class="tag">Supplier</span></div><p class="meta">📍 ${esc(p.location||"Location not provided")}</p><div class="meta">${count} active listing${count===1?"":"s"}</div><div class="listing-actions"><button class="btn-blue" data-supplier-view="${esc(p.id)}">View products & services</button><button class="btn-light" data-follow-supplier="${esc(p.id)}">＋ Follow</button></div></article>`}).join("");
+}
+function showSupplierListings(id){const p=supplierProfiles.find(x=>String(x.id)===String(id));if(!p)return;const rows=listings.filter(x=>String(x.owner_id)===String(id));openModal(p.business_name||p.full_name||"Supplier",rows.length?rows.map(x=>`<article class="search-hit"><strong>${esc(x.title)}</strong><div class="meta">${esc(x.category)} · ${esc(x.location)}</div><div class="price">${money(x.price)} ${esc(x.unit||"")}</div><p class="meta">${esc(x.description)}</p><button class="btn-blue" data-supplier-inquire="${x.id}">Send inquiry</button></article>`).join(""):'<div class="empty">This supplier has no active listings yet.</div>');$("modalBody").addEventListener("click",function handler(e){const b=e.target.closest("[data-supplier-inquire]");if(!b)return;$("modalBody").removeEventListener("click",handler);closeModal();createInquiry(Number(b.dataset.supplierInquire));});
+}
+function renderGlobalSearch(){
+ const box=$("globalSearchResults"), q=$("heroSearch").value.trim().toLowerCase();
+ if(!q){box.classList.remove("show");box.innerHTML="";return}
+ const contains=(...values)=>values.filter(v=>v!==null&&v!==undefined).join(" ").toLowerCase().includes(q);
+ const matchedListings=listings.filter(x=>contains(x.title,x.category,x.location,x.description,x.profiles?.business_name,x.profiles?.full_name));
+ const matchedRequests=requests.filter(x=>contains(x.title,x.category,x.location,x.details,x.profiles?.business_name,x.profiles?.full_name));
+ const matchedSuppliers=searchProfiles.filter(p=>contains(p.business_name,p.full_name));
+ const categories=[...new Set([...listings.map(x=>x.category),...requests.map(x=>x.category)].filter(Boolean))].filter(c=>c.toLowerCase().includes(q));
+ let html=`<div class="section-head"><div><h2>Search results</h2><p>Searching products, services, suppliers, requests and categories for “${esc($("heroSearch").value.trim())}”.</p></div><button class="btn-light" id="clearGlobalSearch">Clear</button></div>`;
+ if(matchedListings.length) html+=`<div class="search-group"><h3>Products & services (${matchedListings.length})</h3>${matchedListings.slice(0,8).map(x=>`<article class="search-hit"><strong>${esc(x.title)}</strong><div class="meta">${esc(x.category)} · ${esc(x.location)} · ${esc(x.profiles?.business_name||x.profiles?.full_name||"Business")}</div><div class="price">${money(x.price)}</div><button class="btn-blue" data-search-inquire="${x.id}">View / send inquiry</button></article>`).join("")}</div>`;
+ if(matchedRequests.length) html+=`<div class="search-group"><h3>Buyer requests (${matchedRequests.length})</h3>${matchedRequests.slice(0,8).map(x=>`<article class="search-hit"><strong>${esc(x.title)}</strong><div class="meta">${esc(x.category)} · ${esc(x.location)} · Budget: ${money(x.budget)}</div><p class="meta">${esc(x.details)}</p><button class="btn-blue" data-search-offer="${x.id}">View / submit offer</button></article>`).join("")}</div>`;
+ if(matchedSuppliers.length) html+=`<div class="search-group"><h3>Suppliers (${matchedSuppliers.length})</h3>${matchedSuppliers.slice(0,8).map(p=>`<article class="search-hit"><strong>${esc(p.business_name||p.full_name||"Business")}</strong><div class="meta">${esc(p.full_name||"")}</div></article>`).join("")}</div>`;
+ if(categories.length) html+=`<div class="search-group"><h3>Categories</h3>${categories.map(c=>`<button class="btn-light" data-search-category="${esc(c)}">${esc(c)}</button>`).join(" ")}</div>`;
+ if(!matchedListings.length&&!matchedRequests.length&&!matchedSuppliers.length&&!categories.length) html+='<div class="search-empty">No matches found. Try another product, supplier, location or category.</div>';
+ box.innerHTML=html;box.classList.add("show");
+ $("clearGlobalSearch").onclick=()=>{$("heroSearch").value="";renderGlobalSearch();renderListings()};
+}
+function renderListings(){const q=$("heroSearch").value.trim().toLowerCase(),cat=$("categoryFilter").value,sort=$("sortFilter").value,loc=$("locationFilter")?.value.trim().toLowerCase()||"",min=$("minPriceFilter")?.value===""?null:Number($("minPriceFilter")?.value),max=$("maxPriceFilter")?.value===""?null:Number($("maxPriceFilter")?.value);let rows=listings.filter(x=>(!cat||x.category===cat)&&(!loc||String(x.location||"").toLowerCase().includes(loc))&&(min===null||Number(x.price||0)>=min)&&(max===null||Number(x.price||0)<=max)&&(!q||[x.title,x.category,x.location,x.description,x.profiles?.business_name,x.profiles?.full_name].join(" ").toLowerCase().includes(q)));
+ if(sort==="low")rows.sort((a,b)=>(Number(!!b.is_featured)-Number(!!a.is_featured))||((a.price??Infinity)-(b.price??Infinity)));else if(sort==="high")rows.sort((a,b)=>(Number(!!b.is_featured)-Number(!!a.is_featured))||((b.price??0)-(a.price??0)));else rows.sort((a,b)=>(Number(!!b.is_featured)-Number(!!a.is_featured))||new Date(b.created_at)-new Date(a.created_at));
+ $("listingCount").textContent=listings.length;$("listings").innerHTML=rows.length?rows.map(x=>`<article class="listing ${x.is_featured?"featured":""}">${x.is_featured?`<span class="featured-label">★ FEATURED BUSINESS</span>`:""}${x.image_url?`<img class="listing-photo" src="${esc(x.image_url)}" alt="${esc(x.title)}" loading="lazy">`:''}<div class="listing-top"><div><h3>${esc(x.title)}</h3><span class="tag">${esc(x.category)}</span></div></div><div class="price">${money(x.price)} <span class="meta">${esc(x.unit||"")}</span></div><p class="meta">${esc(x.description)}</p><div class="meta">📍 ${esc(x.location)} · ${esc(x.profiles?.business_name||x.profiles?.full_name||"Business")}</div><div class="listing-actions"><button class="btn-blue" data-inquire="${x.id}">Send inquiry</button><button class="btn-light" data-favorite="${x.id}">☆ Save</button><button class="btn-light" data-view-listing="${x.id}">View details</button>${currentUser&&String(x.owner_id)===String(currentUser.id)&&!x.is_featured?`<button class="btn-light" data-promote-request="${x.id}">Request free feature</button>`:""}</div></article>`).join(""):'<div class="empty">No active listings found.</div>'}
+function renderRequests(){$("requestCount").textContent=requests.length;$("requestsList").innerHTML=requests.length?requests.map(x=>`<article class="listing"><div class="listing-top"><h3>${esc(x.title)}</h3><span class="tag">Open</span></div><div class="meta">${esc(x.category)} · 📍 ${esc(x.location)} · Budget: ${money(x.budget)}</div><p class="meta">${esc(x.details)}</p><div class="meta">Posted by ${esc(x.profiles?.business_name||x.profiles?.full_name||"Buyer")}</div><div class="listing-actions"><button class="btn-blue" data-offer="${x.id}">Submit an offer</button></div></article>`).join(""):'<div class="empty">No open requests yet.</div>'}
+async function loadOffers(){
+ if(!currentUser){offers=[];renderOffers();return}
+ const {data,error}=await db.from("offers").select("*").order("created_at",{ascending:false});
+ if(error){console.error("Offers load error:",error);offers=[];$ ("offersList").innerHTML='<div class="empty">Could not load offers: '+esc(error.message)+'</div>';return}
+ offers=data||[];
+ myRequestMap=new Map(requests.map(r=>[String(r.id),r]));
+ const {data:ownRequests}=await db.from("requests").select("*").eq("buyer_id",currentUser.id);
+ (ownRequests||[]).forEach(r=>myRequestMap.set(String(r.id),r));
+ const ids=[...new Set(offers.map(o=>o.supplier_id).filter(Boolean))];
+ if(ids.length){const {data:ps}=await db.from("profiles").select("id,full_name,business_name").in("id",ids);const pm=new Map((ps||[]).map(p=>[p.id,p]));offers=offers.map(o=>({...o,supplier:pm.get(o.supplier_id)||null}));}
+ renderOffers();
+}
+function renderOffers(){
+ const box=$("offersList");if(!box)return;
+ if(!currentUser){box.innerHTML='<div class="empty">Sign in to view your offers.</div>';return}
+ const mine=offers.filter(o=>{const req=myRequestMap.get(String(o.request_id));return o.supplier_id===currentUser.id||req?.buyer_id===currentUser.id});
+ if(!mine.length){box.innerHTML='<div class="empty">No offers yet. Suppliers can submit offers to open requests.</div>';return}
+ box.innerHTML=mine.map(o=>{const req=myRequestMap.get(String(o.request_id));const isBuyer=req?.buyer_id===currentUser.id;return `<article class="listing"><div class="listing-top"><div><h3>${esc(req?.title||"Request #"+o.request_id)}</h3><div class="meta">${isBuyer?"From supplier":"Your offer"}: ${esc(o.supplier?.business_name||o.supplier?.full_name||"Supplier")}</div></div><span class="tag">${esc(o.status||"pending")}</span></div><div class="price">${money(o.price)}</div><p class="meta">${esc(o.description)}</p>${isBuyer&&o.status==="pending"&&req?.status==="open"?`<div class="listing-actions"><button class="btn-primary" data-accept-offer="${o.id}">Accept offer</button><button class="btn-light" data-reject-offer="${o.id}">Decline</button></div>`:""}</article>`}).join("");
+}
+async function acceptOffer(id){if(!requireLogin())return;const {data,error}=await db.rpc("accept_request_offer",{p_offer_id:Number(id)});if(error){toast("Could not accept offer: "+error.message);return}toast("Offer accepted. A deal has been created.");await loadAll()}
+async function rejectOffer(id){if(!requireLogin())return;const {data,error}=await db.rpc("decline_request_offer",{p_offer_id:Number(id)});if(error){toast("Could not decline offer: "+error.message);return}toast("Offer declined.");await loadAll()}
+async function addListing(e){e.preventDefault();if(!requireLogin())return;const f=new FormData(e.target);const file=f.get("product_image");let imageUrl=null;if(file&&file.size){if(!file.type.startsWith("image/")){toast("Choose an image file.");return}if(file.size>5*1024*1024){toast("Image must be 5 MB or smaller.");return}const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from("listing-images").upload(path,file,{upsert:false,contentType:file.type});if(up.error){toast("Image upload failed: "+up.error.message+". Check the listing-images bucket and policies.");return}imageUrl=db.storage.from("listing-images").getPublicUrl(path).data.publicUrl;}const payload={owner_id:currentUser.id,title:f.get("title"),category:f.get("category"),price:Number(f.get("price")),unit:f.get("unit"),location:f.get("location"),description:f.get("description")};if(imageUrl)payload.image_url=imageUrl;const {error}=await db.from("listings").insert(payload);if(error){toast("Could not publish listing: "+error.message);return}closeModal();toast("Listing published with its product photo.");await loadAll()}
+$("addListingBtn").onclick=()=>{if(!requireLogin())return;openModal("Create marketplace listing",`<form id="listingForm"><div class="field"><label>Product or service</label><input name="title" required maxlength="90"></div><div class="field"><label>Product photo (optional)</label><input id="productImageInput" name="product_image" type="file" accept="image/*" capture="environment"><small class="meta">Take a photo or choose one from your phone. Maximum 5 MB.</small><div id="productImagePreview" class="photo-preview"></div></div><div class="two"><div class="field"><label>Category</label><select name="category"><option>Agriculture</option><option>Construction</option><option>Technology</option><option>Furniture</option><option>Transport</option><option>Services</option><option>Other</option></select></div><div class="field"><label>Price (UGX)</label><input name="price" type="number" min="0" step="1" required></div></div><div class="field"><label>Unit</label><input name="unit" maxlength="50" placeholder="e.g. per item"></div><div class="field"><label>Location</label><input name="location" required maxlength="100"></div><div class="field"><label>Description</label><textarea name="description" required maxlength="1500"></textarea></div><button class="btn-primary">Publish listing</button></form>`);const input=$("productImageInput");input.addEventListener("change",()=>{const file=input.files?.[0],box=$("productImagePreview");if(!file){box.innerHTML="";return}if(!file.type.startsWith("image/")||file.size>5*1024*1024){input.value="";box.textContent="Please choose an image up to 5 MB.";return}const url=URL.createObjectURL(file);box.innerHTML=`<img src="${url}" alt="Product photo preview">`;});};
+$("modalBody").addEventListener("submit",e=>{if(e.target.id==="listingForm")addListing(e)});
+async function addRequest(e){e.preventDefault();if(!requireLogin())return;const {error}=await db.from("requests").insert({buyer_id:currentUser.id,title:$("reqTitle").value,category:$("reqCategory").value,budget:Number($("reqBudget").value)||null,location:$("reqLocation").value,details:$("reqDetails").value});if(error){console.error("REQUEST PUBLISH ERROR:", error);toast("Could not publish request: "+error.message);return}e.target.reset();toast("Request published.");await loadAll()}
+$("requestForm").addEventListener("submit",addRequest);
+async function createOffer(requestId){if(!requireLogin())return;const req=requests.find(x=>x.id===requestId);if(!req)return;openModal("Submit supplier offer",`<p class="meta">Request: ${esc(req.title)}</p><form id="offerForm"><div class="field"><label>Your proposed price (UGX)</label><input name="price" type="number" min="0" required></div><div class="field"><label>Offer details</label><textarea name="description" required maxlength="1000"></textarea></div><button class="btn-primary">Send offer</button></form>`);$("modalBody").addEventListener("submit",async function handler(e){if(e.target.id!=="offerForm")return;e.preventDefault();$("modalBody").removeEventListener("submit",handler);const f=new FormData(e.target);const {error}=await db.from("offers").insert({request_id:requestId,supplier_id:currentUser.id,price:Number(f.get("price")),description:f.get("description")});if(error){toast(error.message);return}closeModal();toast("Offer sent to the buyer.");await loadAll();await loadNotifications()},{once:false})}
+async function createInquiry(listingId){if(!requireLogin())return;const item=listings.find(x=>x.id===listingId);if(!item)return;if(item.owner_id===currentUser.id){toast("You cannot send an inquiry to your own listing.");return}openModal("Send inquiry",`<p class="meta">Listing: ${esc(item.title)}</p><form id="inquiryForm"><div class="field"><label>Message</label><textarea name="message" required maxlength="1000" placeholder="Introduce yourself and explain what you need…"></textarea></div><button class="btn-primary">Send inquiry</button></form>`);$("modalBody").addEventListener("submit",async function handler(e){if(e.target.id!=="inquiryForm")return;e.preventDefault();$("modalBody").removeEventListener("submit",handler);const f=new FormData(e.target);const {error}=await db.from("deals").insert({buyer_id:currentUser.id,supplier_id:item.owner_id,listing_id:item.id,title:item.title,initial_message:f.get("message")});if(error){toast(error.message);return}closeModal();toast("Inquiry sent. Open My Deals to continue.");await loadDeals();await loadNotifications()})}
+async function loadDeals(){
+ if(!currentUser){myDeals=[];renderDeals();return}
+ const {data,error}=await db.from("deals")
+  .select("*,messages(id,message,sender_id,created_at)")
+  .order("created_at",{ascending:false});
+ if(error){
+  console.error("DEALS ERROR:",error);
+  $("dealsList").innerHTML='<div class="empty"><strong>Could not load deals.</strong><br>'+esc(error.message||"Unknown database error")+'<br><small>Code: '+esc(error.code||"Not provided")+'</small></div>';
+  return;
+ }
+ myDeals=data||[];
+ renderDeals();
+}
+function renderDeals(){$("dealCount").textContent=myDeals.length;if(!currentUser){$("dealsList").innerHTML='<div class="empty">Sign in to see your private deals and messages.</div>';return}
+ $("dealsList").innerHTML=myDeals.length?myDeals.map(d=>{const isBuyer=String(currentUser.id)===String(d.buyer_id);const confirmed=isBuyer?d.buyer_confirmed:d.supplier_confirmed;const otherConfirmed=isBuyer?d.supplier_confirmed:d.buyer_confirmed;return `<article class="listing"><div class="listing-top"><h3>${esc(d.title)}</h3><span class="tag">${esc(d.status)}</span></div><p class="meta">${esc(d.initial_message||"Deal discussion")}</p><div class="meta">Created ${new Date(d.created_at).toLocaleDateString()}</div><div class="meta">Your confirmation: ${confirmed?"Confirmed":"Not confirmed"} · Other participant: ${otherConfirmed?"Confirmed":"Not confirmed"}</div><div class="listing-actions"><button class="btn-blue" data-message="${d.id}">Open messages (${d.messages?.length||0})</button>${d.status!=="completed"?`<button class="btn-light" data-complete="${d.id}" ${confirmed?"disabled":""}>${confirmed?"You confirmed":"Confirm completion"}</button>`:`<button class="btn-blue" data-review="${d.id}">Review supplier</button>`}<button class="btn-outline" data-dispute="${d.id}">Raise a dispute</button></div></article>`}).join(""):'<div class="empty">No deals yet. Send an inquiry or submit an offer to begin.</div>'}
+async function raiseDispute(dealId){
+ const d=myDeals.find(x=>String(x.id)===String(dealId));if(!d||!currentUser)return;
+ openModal('Raise a deal dispute',`<p class="small">Use this when there is a genuine problem with this deal. Describe the issue clearly. Do not include passwords, payment-card details or sensitive identity documents.</p><form id="disputeForm" data-deal="${d.id}"><div class="field"><label>Reason</label><select name="reason"><option>Goods or service not as agreed</option><option>Payment disagreement</option><option>Delivery or completion delay</option><option>Communication problem</option><option>Other</option></select></div><div class="field"><label>Explain the issue</label><textarea name="description" required maxlength="2000"></textarea></div><div class="field"><label>Evidence reference (optional)</label><input name="evidence_note" maxlength="500" placeholder="Describe relevant messages or records; do not share secrets"></div><button class="btn-primary">Submit dispute</button></form>`)
+}
+async function submitDispute(e){if(e.target.id!=='disputeForm')return;e.preventDefault();const f=new FormData(e.target);const {error}=await db.from('deal_disputes').insert({deal_id:Number(e.target.dataset.deal),raised_by:currentUser.id,reason:f.get('reason'),description:f.get('description'),evidence_note:f.get('evidence_note')||null});if(error){toast('Could not submit dispute: '+error.message);return}closeModal();toast('Dispute submitted for administrator review.');await loadDisputes();if(isDealBridgeAdmin)await loadAdminDashboard()}
+async function loadDisputes(){if(!currentUser){return}const {data,error}=await db.from('deal_disputes').select('id,deal_id,raised_by,reason,description,status,admin_note,created_at').order('created_at',{ascending:false});if(error){console.warn('Disputes not available:',error.message);return}window.myDisputes=data||[]}
+async function openMessages(dealId){
+ const d=myDeals.find(x=>String(x.id)===String(dealId));
+ if(!d)return;
+ const otherUserId=String(currentUser.id)===String(d.buyer_id)?d.supplier_id:d.buyer_id;
+ const {data,error}=await db.from("messages").select("*").eq("deal_id",dealId).order("created_at");
+ if(error){toast("Could not load messages: "+error.message);return}
+ openModal("Deal messages",`<div id="messageHistory">${(data||[]).map(m=>`<article class="listing"><p>${esc(m.message)}</p><small class="meta">${String(m.sender_id)===String(currentUser.id)?"You":"Other participant"} · ${new Date(m.created_at).toLocaleString()}</small></article>`).join("")||'<div class="empty">No messages yet. Start the discussion.</div>'}</div><form id="messageForm"><div class="field"><label>Message</label><textarea name="message" required maxlength="2000"></textarea></div><button class="btn-primary">Send message</button></form>`);
+ $("modalBody").addEventListener("submit",async function handler(e){
+  if(e.target.id!=="messageForm")return;
+  e.preventDefault();
+  $("modalBody").removeEventListener("submit",handler);
+  const f=new FormData(e.target);
+  const {error}=await db.from("messages").insert({deal_id:dealId,sender_id:currentUser.id,receiver_id:otherUserId,message:f.get("message")});
+  if(error){toast("Could not send message: "+error.message);return}
+  await openMessages(dealId);
+  await loadDeals();await loadNotifications();
+ });
+}
+async function completeDeal(id){const {data,error}=await db.rpc("confirm_deal_completion",{p_deal_id:id});if(error){toast("Could not confirm completion: "+error.message);return}toast(data==="completed"?"Both participants confirmed. Deal completed.":"Your confirmation was saved. The deal will complete after the other participant confirms.");await loadDeals();await loadNotifications()}
+$("listings").addEventListener("click",e=>{const b=e.target.closest("[data-inquire]"),p=e.target.closest("[data-promote-request]");if(b)createInquiry(Number(b.dataset.inquire));if(p)requestListingFeature(Number(p.dataset.promoteRequest))});
+$("requestsList").addEventListener("click",e=>{const b=e.target.closest("[data-offer]");if(b)createOffer(Number(b.dataset.offer))});
+$("offersList").addEventListener("click",e=>{const a=e.target.closest("[data-accept-offer]"),r=e.target.closest("[data-reject-offer]");if(a)acceptOffer(a.dataset.acceptOffer);if(r)rejectOffer(r.dataset.rejectOffer)});
+$("dealsList").addEventListener("click",e=>{const m=e.target.closest("[data-message]"),c=e.target.closest("[data-complete]");if(m)openMessages(Number(m.dataset.message));if(c)completeDeal(Number(c.dataset.complete))});
+["categoryFilter","sortFilter","locationFilter","minPriceFilter","maxPriceFilter"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",renderListings);el.addEventListener("change",renderListings)}});if($("clearFilters"))$("clearFilters").onclick=()=>{["categoryFilter","locationFilter","minPriceFilter","maxPriceFilter"].forEach(id=>{if($(id))$(id).value=""});$("sortFilter").value="new";$("heroSearch").value="";renderListings();renderGlobalSearch()};
+$("searchBtn").onclick=()=>{renderGlobalSearch();renderListings();$("globalSearchResults").scrollIntoView({behavior:"smooth",block:"start"})};$("heroSearch").addEventListener("input",renderGlobalSearch);$("heroSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){renderGlobalSearch();renderListings();$("globalSearchResults").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("globalSearchResults").addEventListener("click",e=>{const i=e.target.closest("[data-search-inquire]"),o=e.target.closest("[data-search-offer]"),c=e.target.closest("[data-search-category]");if(i)createInquiry(Number(i.dataset.searchInquire));if(o)createOffer(Number(o.dataset.searchOffer));if(c){$("categoryFilter").value=c.dataset.searchCategory;$("heroSearch").value="";renderGlobalSearch();renderListings();$("marketSection").scrollIntoView({behavior:"smooth"})}});$("supplierDirectory").addEventListener("click",e=>{const b=e.target.closest("[data-supplier-view]");if(b)showSupplierListings(b.dataset.supplierView)});
+$("categoryFilter").onchange=renderListings;$("sortFilter").onchange=renderListings;
+document.querySelectorAll(".nav button[data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");const target=b.dataset.view;$(target==="market"?"marketSection":target==="requests"?"requestsSection":target==="mydeals"?"dealsSection":target==="trust"?"trustSection":target==="growth"?"growthSection":target==="support"?"supportSection":target==="admin"?"adminSection":"hero").scrollIntoView({behavior:"smooth"});if(target==="growth")loadGrowth();if(target==="support")loadSupport()});
+
+$("adminSection").addEventListener("click",e=>{const a=e.target.closest("[data-promo-approve]"),r=e.target.closest("[data-promo-reject]");if(a)setPromotionRequest(a.dataset.promoApprove,"approved",Number(a.dataset.promoListing));if(r)setPromotionRequest(r.dataset.promoReject,"rejected",null)});
+// DEALBRIDGE TRUST & BUSINESS MANAGEMENT MODULE
+let isDealBridgeAdmin=false;
+async function checkAdmin(){if(!currentUser||!db){isDealBridgeAdmin=false;$('adminNav').classList.add('hidden');$('adminSection').classList.add('hidden');return}const {data,error}=await db.from('dealbridge_admins').select('user_id').eq('user_id',currentUser.id).maybeSingle();isDealBridgeAdmin=!!data&&!error;$('adminNav').classList.toggle('hidden',!isDealBridgeAdmin);$('adminSection').classList.toggle('hidden',!isDealBridgeAdmin)}
+async function loadVerificationStatus(){if(!currentUser)return;const {data,error}=await db.from('supplier_verifications').select('status,admin_note,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1).maybeSingle();$('verificationStatus').textContent=error?'Verification service is not ready. Run the Trust Centre SQL migration first.':data?`Application status: ${data.status}${data.admin_note?' — '+data.admin_note:''}`:'No application submitted yet.'}
+function applyVerification(){if(!requireLogin())return;openModal('Supplier verification application',`<p class="small">Upload a business document that you are authorised to share, such as a business registration certificate. Do not upload personal identity documents here. The file is private and visible only to authorised administrators.</p><form id="verificationForm"><div class="field"><label>Business name</label><input name="business_name" required maxlength="150" value="${esc(currentProfile?.business_name||'')}"></div><div class="field"><label>Business description</label><textarea name="description" required maxlength="1000"></textarea></div><div class="field"><label>Business document (PDF, JPG or PNG; max 5 MB)</label><input name="document" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div><button class="btn-primary">Submit application</button></form>`)}
+async function submitVerification(e){if(e.target.id!=='verificationForm')return;e.preventDefault();const f=new FormData(e.target),file=f.get('document');if(!file||file.size>5*1024*1024){toast('Choose a document smaller than 5 MB.');return}if(!/\.(pdf|jpg|jpeg|png)$/i.test(file.name)){toast('Only PDF, JPG and PNG files are allowed.');return}const path=`${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from('supplier-verification-private').upload(path,file,{upsert:false,contentType:file.type});if(up.error){toast('Private upload failed: '+up.error.message);return}const {error}=await db.from('supplier_verifications').insert({user_id:currentUser.id,business_name:f.get('business_name'),description:f.get('description'),document_path:path});if(error){await db.storage.from('supplier-verification-private').remove([path]);toast('Could not submit application: '+error.message);return}closeModal();toast('Verification application submitted.');await loadVerificationStatus()}
+function showReportForm(){if(!requireLogin())return;openModal('Report a concern',`<form id="reportForm"><div class="field"><label>What are you reporting?</label><select name="target_type"><option value="user">A user or business</option><option value="listing">A marketplace listing</option><option value="offer">An offer</option><option value="other">Other concern</option></select></div><div class="field"><label>Reference ID (optional)</label><input name="target_id" maxlength="80" placeholder="Listing, offer or user ID"></div><div class="field"><label>Reason</label><select name="reason"><option>Suspected scam</option><option>Misleading information</option><option>Harassment or abusive conduct</option><option>Prohibited or unsafe item</option><option>Other</option></select></div><div class="field"><label>Details</label><textarea name="details" required maxlength="1500"></textarea></div><button class="btn-primary">Send report</button></form>`)}
+async function submitReport(e){if(e.target.id!=='reportForm')return;e.preventDefault();const f=new FormData(e.target);const {error}=await db.from('dealbridge_reports').insert({reporter_id:currentUser.id,target_type:f.get('target_type'),target_id:String(f.get('target_id')||'').trim()||null,reason:f.get('reason'),details:f.get('details')});if(error){toast('Could not submit report: '+error.message);return}closeModal();toast('Report submitted privately for review.')}
+async function loadReviews(){if(!currentUser){$('reviewsList').innerHTML='<div class="empty">Sign in to view reviews.</div>';return}const {data,error}=await db.from('supplier_reviews').select('id,supplier_id,reviewer_id,deal_id,rating,review,created_at').order('created_at',{ascending:false}).limit(50);if(error){$('reviewsList').innerHTML='<div class="empty">Reviews are not ready. Run the Trust Centre SQL migration.</div>';return}if(!data?.length){$('reviewsList').innerHTML='<div class="empty">No supplier reviews yet.</div>';return}const ids=[...new Set(data.map(x=>x.supplier_id))];const {data:ps}=await db.from('profiles').select('id,business_name,full_name').in('id',ids);const pm=new Map((ps||[]).map(x=>[x.id,x]));$('reviewsList').innerHTML=data.map(r=>`<article class="listing"><div class="listing-top"><strong>${esc(pm.get(r.supplier_id)?.business_name||pm.get(r.supplier_id)?.full_name||'Supplier')}</strong><span class="rating">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><p>${esc(r.review)}</p><small class="meta">Reviewed ${new Date(r.created_at).toLocaleDateString()}</small></article>`).join('')}
+async function reviewDeal(dealId){const d=myDeals.find(x=>String(x.id)===String(dealId));if(!d||d.status!=='completed'){toast('Reviews are available only for completed deals.');return}const supplierId=d.supplier_id;if(currentUser.id===supplierId){toast('A supplier cannot review themselves.');return}openModal('Review supplier',`<form id="reviewForm" data-deal="${d.id}" data-supplier="${supplierId}"><div class="field"><label>Rating</label><select name="rating"><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></div><div class="field"><label>Your review</label><textarea name="review" required maxlength="1000"></textarea></div><button class="btn-primary">Submit review</button></form>`)}
+async function submitReview(e){if(e.target.id!=='reviewForm')return;e.preventDefault();const f=new FormData(e.target),{error}=await db.from('supplier_reviews').insert({deal_id:e.target.dataset.deal,supplier_id:e.target.dataset.supplier,reviewer_id:currentUser.id,rating:Number(f.get('rating')),review:f.get('review')});if(error){toast(error.code==='23505'?'You have already reviewed this deal.':'Could not submit review: '+error.message);return}closeModal();toast('Thank you. Your review was published.');await loadReviews()}
+async function requestListingFeature(listingId){
+ if(!requireLogin())return;
+ const item=listings.find(x=>String(x.id)===String(listingId));if(!item||String(item.owner_id)!==String(currentUser.id)){toast('You can only request promotion for your own listing.');return}
+ const {data:existing,error:checkError}=await db.from('listing_promotion_requests').select('id,status').eq('listing_id',listingId).eq('requester_id',currentUser.id).in('status',['pending','approved']).limit(1);
+ if(checkError){toast('Promotion feature needs the v6 database migration.');return}
+ if(existing?.length){toast('You already have an active promotion request for this listing.');return}
+ const {error}=await db.from('listing_promotion_requests').insert({listing_id:listingId,requester_id:currentUser.id,note:'Please consider this listing for featured placement.'});
+ if(error){toast('Could not submit request: '+error.message);return}toast('Free feature request sent to DealBridge administrators.');
+}
+async function loadAdminPromotions(){
+ if(!isDealBridgeAdmin)return;
+ const {data,error}=await db.from('listing_promotion_requests').select('id,listing_id,requester_id,note,status,created_at').order('created_at',{ascending:false});
+ const box=$('adminPromotions');if(error){box.innerHTML=`<div class="empty">${esc(error.message)}. Run the v6 promotion migration.</div>`;return}
+ const rows=data||[];if(!rows.length){box.innerHTML='<div class="empty">No promotion requests yet.</div>';return}
+ const ids=[...new Set(rows.map(x=>x.listing_id))];const {data:ls}=await db.from('listings').select('id,title,is_featured').in('id',ids);const lm=new Map((ls||[]).map(x=>[String(x.id),x]));
+ box.innerHTML=rows.map(r=>{const l=lm.get(String(r.listing_id));return `<article class="listing"><strong>${esc(l?.title||'Listing no longer available')}</strong><span class="status-pill">${esc(r.status)}</span><p class="small">Requester: ${esc(r.requester_id)} · ${new Date(r.created_at).toLocaleString()}</p><p class="small">${esc(r.note||'No note')}</p><div class="listing-actions">${r.status==='pending'?`<button class="btn-primary" data-promo-approve="${r.id}" data-promo-listing="${r.listing_id}">Approve & feature</button><button class="btn-outline" data-promo-reject="${r.id}">Decline</button>`:''}${l?.is_featured?'<span class="tag">Currently featured</span>':''}</div></article>`}).join('');
+}
+async function setPromotionRequest(id,status,listingId){
+ if(!isDealBridgeAdmin){toast('Administrator access required.');return}
+ if(status==='approved'){
+  const {error}=await db.from('listings').update({is_featured:true,featured_at:new Date().toISOString()}).eq('id',listingId);
+  if(error){toast('Could not feature listing: '+error.message);return}
+ }
+ const {error}=await db.from('listing_promotion_requests').update({status,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',id);
+ if(error){toast('Listing updated, but request status failed: '+error.message);return}
+ toast(status==='approved'?'Listing is now featured.':'Promotion request declined.');await loadAll();await loadAdminPromotions();
+}
+async function loadAdminAnalytics(){if(!isDealBridgeAdmin)return;const tables=[['profiles','Registered accounts'],['listings','Active listings'],['requests','Open requests'],['deals','Deals'],['supplier_verifications','Verification applications'],['dealbridge_reports','Community reports']];const results=await Promise.all(tables.map(async([table,label])=>{let q=db.from(table).select('id',{count:'exact',head:true});if(table==='listings')q=q.eq('status','active');if(table==='requests')q=q.eq('status','open');const {count,error}=await q;return {label,count,error}}));$('adminAnalytics').innerHTML=results.map(x=>`<div class="stat"><strong>${x.error?'—':Number(x.count||0).toLocaleString()}</strong><span>${esc(x.label)}${x.error?' · unavailable':''}</span></div>`).join('');
+ const [{data:reviews,error:reviewError},{data:deals,error:dealError},{data:profiles,error:profileError}]=await Promise.all([db.from('supplier_reviews').select('supplier_id,rating'),db.from('deals').select('supplier_id,status').eq('status','completed'),db.from('profiles').select('id,business_name,full_name,role').in('role',['supplier','both'])]);
+ if(reviewError||dealError||profileError){$('supplierPerformance').innerHTML='<div class="empty">Supplier performance details are not available with the current database permissions.</div>';return}
+ const reviewMap=new Map();(reviews||[]).forEach(x=>{const a=reviewMap.get(x.supplier_id)||{sum:0,n:0};a.sum+=Number(x.rating)||0;a.n++;reviewMap.set(x.supplier_id,a)});const dealMap=new Map();(deals||[]).forEach(x=>dealMap.set(x.supplier_id,(dealMap.get(x.supplier_id)||0)+1));
+ const rows=(profiles||[]).map(p=>({name:p.business_name||p.full_name||'Supplier',reviews:reviewMap.get(p.id)?.n||0,average:reviewMap.has(p.id)?reviewMap.get(p.id).sum/reviewMap.get(p.id).n:0,completed:dealMap.get(p.id)||0})).sort((a,b)=>b.completed-a.completed||b.average-a.average).slice(0,8);
+ $('supplierPerformance').innerHTML=rows.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:9px">Supplier</th><th style="padding:9px">Completed deals</th><th style="padding:9px">Reviews</th><th style="padding:9px">Average rating</th></tr></thead><tbody>${rows.map(x=>`<tr><td style="padding:9px;border-top:1px solid var(--line)">${esc(x.name)}</td><td style="text-align:center;border-top:1px solid var(--line)">${x.completed}</td><td style="text-align:center;border-top:1px solid var(--line)">${x.reviews}</td><td style="text-align:center;border-top:1px solid var(--line)">${x.reviews?x.average.toFixed(1)+' / 5':'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No supplier profiles to display yet.</div>';
+}
+$('refreshAnalytics').addEventListener('click',loadAdminAnalytics);
+async function loadAdminDashboard(){if(!isDealBridgeAdmin)return;await loadAdminAnalytics();await loadAdminSupport();await loadAdminPromotions();await loadAdminRevenueRequests();const [v,r]=await Promise.all([db.from('supplier_verifications').select('id,user_id,business_name,description,document_path,status,created_at').order('created_at',{ascending:false}),db.from('dealbridge_reports').select('id,reporter_id,target_type,target_id,reason,details,status,created_at').order('created_at',{ascending:false})]);$('adminVerifications').innerHTML=v.error?`<div class="empty">${esc(v.error.message)}</div>`:(v.data||[]).map(x=>`<article class="listing"><strong>${esc(x.business_name)}</strong><span class="status-pill">${esc(x.status)}</span><p>${esc(x.description)}</p><small class="meta">User: ${esc(x.user_id)} · ${new Date(x.created_at).toLocaleString()}</small><div class="listing-actions"><button class="btn-light" data-doc="${esc(x.document_path)}">View document</button>${x.status==='pending'?`<button class="btn-primary" data-verify-approve="${x.id}">Approve</button><button class="btn-outline" data-verify-reject="${x.id}">Reject</button>`:''}</div></article>`).join('')||'<div class="empty">No applications.</div>';$('adminReports').innerHTML=r.error?`<div class="empty">${esc(r.error.message)}</div>`:(r.data||[]).map(x=>`<article class="listing"><strong>${esc(x.reason)}</strong><span class="status-pill">${esc(x.status)}</span><p>${esc(x.details)}</p><small class="meta">${esc(x.target_type)} · ${esc(x.target_id||'No reference')} · ${new Date(x.created_at).toLocaleString()}</small><div class="listing-actions"><button class="btn-light" data-report-resolve="${x.id}">Mark reviewed</button></div></article>`).join('')||'<div class="empty">No reports.</div>';const ds=await db.from('deal_disputes').select('id,deal_id,raised_by,reason,description,evidence_note,status,admin_note,created_at').order('created_at',{ascending:false});$('adminDisputes').innerHTML=ds.error?`<div class="empty">${esc(ds.error.message)}</div>`:(ds.data||[]).map(x=>`<article class="listing"><div class="listing-top"><strong>Deal #${x.deal_id}: ${esc(x.reason)}</strong><span class="status-pill">${esc(x.status)}</span></div><p>${esc(x.description)}</p><small class="meta">Raised by ${esc(x.raised_by)} · ${new Date(x.created_at).toLocaleString()}</small>${x.evidence_note?`<p class="small">Evidence note: ${esc(x.evidence_note)}</p>`:''}${x.admin_note?`<p class="small">Admin note: ${esc(x.admin_note)}</p>`:''}<div class="listing-actions">${x.status!=='resolved'&&x.status!=='closed'?`<button class="btn-light" data-dispute-review="${x.id}">Review</button><button class="btn-primary" data-dispute-resolve="${x.id}">Resolve</button>`:''}</div></article>`).join('')||'<div class="empty">No disputes submitted.</div>'}
+
+async function adminAction(table,id,values){const {error}=await db.from(table).update(values).eq('id',id);if(error){toast('Admin action failed: '+error.message);return}toast('Updated.');await loadAdminDashboard()}
+$('verifyBtn').onclick=applyVerification;$('reportBtn').onclick=showReportForm;
+$('modalBody').addEventListener('submit',e=>{submitVerification(e);submitReport(e);submitReview(e);submitDispute(e)});
+
+// Admin card buttons live inside adminSection, not modalBody. Handle them at their shared parent.
+$('adminSection').addEventListener('click',async e=>{const a=e.target.closest('[data-verify-approve]'),r=e.target.closest('[data-verify-reject]'),doc=e.target.closest('[data-doc]'),done=e.target.closest('[data-report-resolve]'),dr=e.target.closest('[data-dispute-review]'),dx=e.target.closest('[data-dispute-resolve]');if(a)await adminAction('supplier_verifications',a.dataset.verifyApprove,{status:'verified',admin_note:'Approved'});if(r)await adminAction('supplier_verifications',r.dataset.verifyReject,{status:'rejected',admin_note:'Please review the application requirements and reapply.'});if(done)await adminAction('dealbridge_reports',done.dataset.reportResolve,{status:'reviewed'});if(dr){const note=prompt('Add an internal review note (optional):')||'Under review';await adminAction('deal_disputes',dr.dataset.disputeReview,{status:'under_review',admin_note:note})}if(dx){const note=prompt('Record the resolution outcome:');if(note&&note.trim())await adminAction('deal_disputes',dx.dataset.disputeResolve,{status:'resolved',admin_note:note.trim(),resolved_at:new Date().toISOString(),resolved_by:currentUser.id})}if(doc){const {data,error}=await db.storage.from('supplier-verification-private').createSignedUrl(doc.dataset.doc,60);if(error)toast('Could not open document: '+error.message);else window.open(data.signedUrl,'_blank','noopener')}});
+
+$('dealsList').addEventListener('click',e=>{const b=e.target.closest('[data-review]'),d=e.target.closest('[data-dispute]');if(b)reviewDeal(b.dataset.review);if(d)raiseDispute(d.dataset.dispute)});
+
+
+// DealBridge v7 Business Growth & Customer Engagement
+async function loadGrowth(){
+ if(!db||!currentUser){$('announcementsList').innerHTML='<div class="empty">Sign in to view community updates.</div>';$('favoritesList').innerHTML='<div class="empty">Sign in to view saved listings.</div>';return}
+ const [a,f]=await Promise.all([
+  db.from('business_announcements').select('id,supplier_id,title,body,created_at').order('created_at',{ascending:false}).limit(30),
+  db.from('listing_favorites').select('listing_id').eq('user_id',currentUser.id)
+ ]);
+ $('announcementsList').innerHTML=a.error?`<div class="empty">${esc(a.error.message)}</div>`:(a.data||[]).map(x=>{const p=supplierProfiles.find(y=>y.id===x.supplier_id);return `<article class="listing"><strong>${esc(x.title)}</strong><p>${esc(x.body)}</p><div class="meta">${esc(p?.business_name||p?.full_name||'Supplier')} · ${new Date(x.created_at).toLocaleString()}</div></article>`}).join('')||'<div class="empty">No announcements yet.</div>';
+ const ids=(f.data||[]).map(x=>x.listing_id);const saved=listings.filter(x=>ids.includes(x.id));
+ $('favoritesList').innerHTML=f.error?`<div class="empty">${esc(f.error.message)}</div>`:saved.map(x=>`<article class="listing"><strong>${esc(x.title)}</strong><div class="meta">${esc(x.category)} · ${esc(x.location||'')}</div><div class="price">${money(x.price)}</div><button class="btn-light" data-unfavorite="${x.id}">Remove saved listing</button></article>`).join('')||'<div class="empty">You have not saved any listings yet.</div>';
+ renderRecentlyViewed();
+}
+function renderRecentlyViewed(){
+ const ids=JSON.parse(localStorage.getItem('dealbridge_recent_views')||'[]');const rows=ids.map(id=>listings.find(x=>String(x.id)===String(id))).filter(Boolean).slice(0,5);
+ $('recentListings').innerHTML=rows.map(x=>`<article class="search-hit"><strong>${esc(x.title)}</strong><div class="meta">${esc(x.category)} · ${esc(x.location||'')}</div><div class="price">${money(x.price)}</div></article>`).join('')||'No recently viewed listings on this device.';
+}
+async function toggleFavorite(id,remove=false){
+ if(!requireLogin())return;
+ if(remove){const {error}=await db.from('listing_favorites').delete().eq('user_id',currentUser.id).eq('listing_id',Number(id));if(error){toast(error.message);return}toast('Removed from saved listings.')}
+ else {const {error}=await db.from('listing_favorites').upsert({user_id:currentUser.id,listing_id:Number(id)},{onConflict:'user_id,listing_id'});if(error){toast(error.message);return}toast('Listing saved.')}
+ await loadGrowth();
+}
+async function toggleFollow(id){
+ if(!requireLogin())return;
+ if(String(id)===String(currentUser.id)){toast("You cannot follow your own business.");return}
+ const {data,error}=await db.from('supplier_follows').upsert({follower_id:currentUser.id,supplier_id:id},{onConflict:'follower_id,supplier_id'});
+ if(error){toast(error.message);return}toast('You are now following this supplier.');
+}
+async function publishAnnouncement(e){
+ e.preventDefault();if(!requireLogin())return;
+ if(!['supplier','both'].includes(String(currentProfile?.role||'').toLowerCase())){toast('Set your account type to Supplier or Buyer and supplier first.');return}
+ const f=new FormData(e.target);const {error}=await db.from('business_announcements').insert({supplier_id:currentUser.id,title:String(f.get('title')).trim(),body:String(f.get('body')).trim()});
+ if(error){toast(error.message);return}e.target.reset();toast('Announcement published.');await loadGrowth();
+}
+$('announcementForm').addEventListener('submit',publishAnnouncement);
+$('refreshAnnouncements').addEventListener('click',loadGrowth);
+$('listings').addEventListener('click',e=>{
+ const fav=e.target.closest('[data-favorite]'),un=e.target.closest('[data-unfavorite]'),view=e.target.closest('[data-view-listing]');
+ if(fav)toggleFavorite(fav.dataset.favorite);
+ if(un)toggleFavorite(un.dataset.unfavorite,true);
+ if(view){const id=view.dataset.viewListing;const ids=JSON.parse(localStorage.getItem('dealbridge_recent_views')||'[]').filter(x=>String(x)!==String(id));ids.unshift(id);localStorage.setItem('dealbridge_recent_views',JSON.stringify(ids.slice(0,10)));const x=listings.find(y=>String(y.id)===String(id));if(x){openModal(x.title,`${x.image_url?`<img class="detail-photo" src="${esc(x.image_url)}" alt="${esc(x.title)}">`:''}<p>${esc(x.description||'')}</p><p class="meta">${esc(x.category)} · ${esc(x.location||'')}</p><div class="price">${money(x.price)}</div>`);renderRecentlyViewed()}}
+});
+$('supplierDirectory').addEventListener('click',e=>{const b=e.target.closest('[data-follow-supplier]');if(b)toggleFollow(b.dataset.followSupplier)});
+
+
+// DealBridge v10.0: support centre, feedback and lightweight recommendations.
+function recommendListings(){
+ const box=$('recommendations'); if(!box)return;
+ const recent=JSON.parse(localStorage.getItem('dealbridge_recent_views')||'[]');
+ const cats=new Set();
+ recent.forEach(id=>{const x=listings.find(y=>String(y.id)===String(id));if(x?.category)cats.add(String(x.category).toLowerCase())});
+ const savedIds=new Set();
+ // Personal favourites are loaded in Community; recent category is the fallback signal.
+ const ranked=listings.filter(x=>x.status==='active').map(x=>({x,score:(cats.has(String(x.category||'').toLowerCase())?3:0)+(x.is_featured?1:0)})).sort((a,b)=>b.score-a.score).slice(0,6);
+ box.innerHTML=ranked.length?ranked.map(({x})=>`<article class="listing"><div class="listing-top"><strong>${esc(x.title)}</strong>${x.is_featured?'<span class="featured-label">★ FEATURED</span>':''}</div><div class="meta">${esc(x.category||'')} · ${esc(x.location||'')}</div><div class="price">${money(x.price)}</div><div class="listing-actions"><button class="btn-blue" data-rec-view="${x.id}">View listing</button><button class="btn-light" data-rec-save="${x.id}">Save</button></div></article>`).join(''):'<div class="empty">No recommendations are available yet. Check back when businesses publish listings.</div>';
+}
+async function submitSupportTicket(e){e.preventDefault();if(!requireLogin())return;const f=new FormData(e.target);const {data,error}=await db.from('support_tickets').insert({user_id:currentUser.id,category:f.get('category'),subject:String(f.get('subject')).trim(),initial_message:String(f.get('message')).trim()}).select('id').single();if(error){toast('Could not submit ticket: '+error.message);return}e.target.reset();toast('Support ticket submitted.');await loadSupport();}
+async function submitFeedback(e){e.preventDefault();if(!requireLogin())return;const f=new FormData(e.target);const {error}=await db.from('dealbridge_feedback').insert({user_id:currentUser.id,feedback_type:f.get('feedback_type'),message:String(f.get('message')).trim()});if(error){toast('Could not send feedback: '+error.message);return}e.target.reset();toast('Thank you for your feedback.');}
+async function loadSupport(){if(!db||!currentUser){$('mySupportTickets').innerHTML='<div class="empty">Sign in to view your support requests.</div>';return}const {data,error}=await db.from('support_tickets').select('id,category,subject,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error){$('mySupportTickets').innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}if(!data?.length){$('mySupportTickets').innerHTML='<div class="empty">You have not submitted a support ticket.</div>';return}$('mySupportTickets').innerHTML=data.map(t=>`<article class="listing"><div class="listing-top"><strong>#${t.id} · ${esc(t.subject)}</strong><span class="status-pill">${esc(t.status)}</span></div><p class="meta">${esc(t.category)} · ${new Date(t.created_at).toLocaleString()}</p><button class="btn-light" data-ticket-open="${t.id}">View conversation</button></article>`).join('')}
+async function openSupportTicket(id){if(!requireLogin())return;const {data:t,error}=await db.from('support_tickets').select('id,subject,status,initial_message,created_at').eq('id',Number(id)).single();if(error){toast(error.message);return}const {data:msgs,error:me}=await db.from('support_ticket_messages').select('id,sender_id,message,created_at').eq('ticket_id',Number(id)).order('created_at');if(me){toast('Could not load conversation: '+me.message);return}const initial=`<article class="search-hit"><strong>Original request</strong><p>${esc(t.initial_message)}</p><small class="meta">${new Date(t.created_at).toLocaleString()}</small></article>`;const rows=(msgs||[]).map(m=>`<article class="search-hit"><strong>${m.sender_id===currentUser.id?'You':(isDealBridgeAdmin?'Customer':'DealBridge Support')}</strong><p>${esc(m.message)}</p><small class="meta">${new Date(m.created_at).toLocaleString()}</small></article>`).join('');openModal('Support ticket #'+t.id,`<p><strong>${esc(t.subject)}</strong> · ${esc(t.status)}</p><div>${initial}${rows||''}</div>${t.status!=='closed'?`<form id="supportReplyForm" data-ticket="${t.id}"><div class="field"><label>Reply</label><textarea name="message" required maxlength="2000"></textarea></div><button class="btn-primary">Send reply</button></form>`:''}`)}
+async function replySupportTicket(e){if(e.target.id!=='supportReplyForm')return;e.preventDefault();const f=new FormData(e.target);const {error}=await db.from('support_ticket_messages').insert({ticket_id:Number(e.target.dataset.ticket),sender_id:currentUser.id,message:String(f.get('message')).trim()});if(error){toast('Could not send reply: '+error.message);return}const id=e.target.dataset.ticket;toast('Reply sent.');await openSupportTicket(id);}
+async function loadAdminSupport(){if(!isDealBridgeAdmin)return;const [t,f]=await Promise.all([db.from('support_tickets').select('id,user_id,category,subject,initial_message,status,created_at').order('created_at',{ascending:false}).limit(100),db.from('dealbridge_feedback').select('id,user_id,feedback_type,message,status,created_at').order('created_at',{ascending:false}).limit(100)]);$('adminSupportTickets').innerHTML=t.error?`<div class="empty">${esc(t.error.message)}</div>`:(t.data||[]).map(x=>`<article class="listing"><div class="listing-top"><strong>#${x.id} · ${esc(x.subject)}</strong><span class="status-pill">${esc(x.status)}</span></div><p>${esc(x.initial_message)}</p><small class="meta">${esc(x.category)} · User ${esc(x.user_id)} · ${new Date(x.created_at).toLocaleString()}</small><div class="listing-actions"><button class="btn-light" data-admin-ticket="${x.id}">Open conversation</button><button class="btn-outline" data-ticket-status="${x.id}" data-status="in_progress">In progress</button><button class="btn-primary" data-ticket-status="${x.id}" data-status="resolved">Resolve</button></div></article>`).join('')||'<div class="empty">No support tickets.</div>';$('adminFeedback').innerHTML=f.error?`<div class="empty">${esc(f.error.message)}</div>`:(f.data||[]).map(x=>`<article class="listing"><strong>${esc(x.feedback_type)}</strong><p>${esc(x.message)}</p><small class="meta">User ${esc(x.user_id)} · ${new Date(x.created_at).toLocaleString()}</small></article>`).join('')||'<div class="empty">No feedback submitted.</div>'}
+$('supportTicketForm').addEventListener('submit',submitSupportTicket);$('feedbackForm').addEventListener('submit',submitFeedback);$('refreshSupport').addEventListener('click',loadSupport);$('refreshRecommendations').addEventListener('click',recommendListings);
+$('mySupportTickets').addEventListener('click',e=>{const b=e.target.closest('[data-ticket-open]');if(b)openSupportTicket(b.dataset.ticketOpen)});
+$('modalBody').addEventListener('submit',replySupportTicket);
+$('adminSection').addEventListener('click',async e=>{const b=e.target.closest('[data-admin-ticket]'),st=e.target.closest('[data-ticket-status]');if(b)openSupportTicket(b.dataset.adminTicket);if(st){const {error}=await db.from('support_tickets').update({status:st.dataset.status,updated_at:new Date().toISOString()}).eq('id',Number(st.dataset.ticketStatus));if(error)toast(error.message);else{toast('Ticket status updated.');await loadAdminSupport()}}});
+$('recommendations').addEventListener('click',e=>{const v=e.target.closest('[data-rec-view]'),f=e.target.closest('[data-rec-save]');if(v){const id=v.dataset.recView;const x=listings.find(y=>String(y.id)===String(id));if(x)openModal(x.title,`<p>${esc(x.description||'')}</p><p class="meta">${esc(x.category)} · ${esc(x.location||'')}</p><div class="price">${money(x.price)}</div>`)}if(f)toggleFavorite(f.dataset.recSave)});
+
+
+// DealBridge monetisation module: paid promotion requests; payments are verified offline by an administrator.
+async function submitRevenueRequest(e){
+ e.preventDefault();if(!requireLogin())return;
+ const f=new FormData(e.target);const rawId=String(f.get('listing_id')||'').trim();
+ const payload={user_id:currentUser.id,service_code:String(f.get('service_code')),listing_id:rawId?Number(rawId):null,contact_phone:String(f.get('contact_phone')).trim(),details:String(f.get('details')||'').trim()||null};
+ if(rawId&&(!Number.isInteger(payload.listing_id)||payload.listing_id<1)){toast('Enter a valid listing ID.');return}
+ const {error}=await db.from('dealbridge_revenue_requests').insert(payload);
+ if(error){toast('Could not submit request: '+error.message);return}
+ e.target.reset();toast('Promotion request sent. DealBridge will contact you with confirmation and a quote.');await loadMyRevenueRequests();
+}
+async function loadMyRevenueRequests(){
+ const box=$('myRevenueRequests');if(!box)return;
+ if(!db||!currentUser){box.innerHTML='<div class="empty">Sign in to view your promotion requests.</div>';return}
+ const {data,error}=await db.from('dealbridge_revenue_requests').select('id,service_code,listing_id,contact_phone,details,status,quoted_amount_ugx,admin_note,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ if(error){box.innerHTML=`<div class="empty">${esc(error.message)}. Run the monetisation migration.</div>`;return}
+ const labels={featured_7:'Featured listing · 7 days',featured_30:'Featured listing · 30 days',business_spotlight:'Business spotlight',sponsored_banner:'Homepage sponsored banner',business_pro:'Business Pro · 1 month',custom_ad:'Custom advertising campaign'};
+ box.innerHTML=(data||[]).map(x=>`<article class="listing"><div class="listing-top"><strong>#${x.id} · ${esc(labels[x.service_code]||x.service_code)}</strong><span class="status-pill">${esc(x.status.replaceAll('_',' '))}</span></div><p class="small">Quote: ${x.quoted_amount_ugx?money(x.quoted_amount_ugx):'Pending'} · Submitted ${new Date(x.created_at).toLocaleDateString()}</p>${x.admin_note?`<p>${esc(x.admin_note)}</p>`:''}</article>`).join('')||'<div class="empty">No promotion requests yet.</div>';
+}
+async function loadAdminRevenueRequests(){
+ const box=$('adminRevenueRequests');if(!box||!isDealBridgeAdmin)return;
+ const {data,error}=await db.from('dealbridge_revenue_requests').select('id,user_id,service_code,listing_id,contact_phone,details,status,quoted_amount_ugx,admin_note,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML=`<div class="empty">${esc(error.message)}. Run the monetisation migration.</div>`;return}
+ const labels={featured_7:'Featured listing · 7 days',featured_30:'Featured listing · 30 days',business_spotlight:'Business spotlight',sponsored_banner:'Homepage sponsored banner',business_pro:'Business Pro · 1 month',custom_ad:'Custom advertising campaign'};
+ box.innerHTML=(data||[]).map(x=>`<article class="listing"><div class="listing-top"><strong>#${x.id} · ${esc(labels[x.service_code]||x.service_code)}</strong><span class="status-pill">${esc(x.status.replaceAll('_',' '))}</span></div><p class="small">User ${esc(x.user_id)} · Phone ${esc(x.contact_phone)} · Listing ${esc(x.listing_id||'—')}</p><p>${esc(x.details||'No additional details')}</p><p class="small">Current quote: ${x.quoted_amount_ugx?money(x.quoted_amount_ugx):'Not set'}${x.admin_note?' · '+esc(x.admin_note):''}</p><div class="listing-actions"><button class="btn-light" data-revenue-quote="${x.id}">Set quote</button><button class="btn-blue" data-revenue-status="${x.id}" data-status="awaiting_payment">Send payment instructions</button><button class="btn-primary" data-revenue-status="${x.id}" data-status="paid">Mark paid</button><button class="btn-primary" data-revenue-status="${x.id}" data-status="active">Activate service</button><button class="btn-outline" data-revenue-status="${x.id}" data-status="declined">Decline</button></div></article>`).join('')||'<div class="empty">No paid promotion requests yet.</div>';
+}
+async function updateRevenueRequest(id,values){if(!isDealBridgeAdmin){toast('Administrator access required.');return}const {error}=await db.from('dealbridge_revenue_requests').update(values).eq('id',Number(id));if(error){toast('Could not update request: '+error.message);return}toast('Promotion request updated.');await loadAdminRevenueRequests();await loadMyRevenueRequests()}
+$('revenueRequestForm')?.addEventListener('submit',submitRevenueRequest);
+$('refreshRevenueRequests')?.addEventListener('click',loadMyRevenueRequests);
+$('adminRevenueRequests')?.addEventListener('click',async e=>{
+ const q=e.target.closest('[data-revenue-quote]'),b=e.target.closest('[data-revenue-status]');
+ if(q){const amount=window.prompt('Enter the agreed quote in UGX (numbers only):');if(amount===null)return;const n=Number(amount);if(!Number.isInteger(n)||n<0){toast('Enter a valid whole-number UGX amount.');return}await updateRevenueRequest(q.dataset.revenueQuote,{quoted_amount_ugx:n,status:'quoted'});return}
+ if(b){const status=b.dataset.status;if(status==='paid'&&!window.confirm('Confirm you have independently verified that the money reached the official DealBridge account?'))return;await updateRevenueRequest(b.dataset.revenueStatus,{status});}
+});
+
+// Single-file navigation: all four V10 pages are included in this one HTML file.
+document.querySelectorAll('[data-page-link]').forEach(link=>{
+ link.addEventListener('click',event=>{
+  event.preventDefault();
+  const page=link.dataset.pageLink;
+  document.body.dataset.page=page;
+  document.querySelectorAll('[data-page-link]').forEach(item=>{
+   const active=item.dataset.pageLink===page;
+   item.classList.toggle('active',active);
+   if(active){item.setAttribute('aria-current','page')}else{item.removeAttribute('aria-current')}
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  history.replaceState(null,'','#'+page);
+ });
+});
+const initialPage=location.hash.replace('#','');
+if(['home','marketplace','requests','dashboard'].includes(initialPage)){
+ document.body.dataset.page=initialPage;
+ document.querySelectorAll('[data-page-link]').forEach(item=>{
+  const active=item.dataset.pageLink===initialPage;
+  item.classList.toggle('active',active);
+  if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+ });
+}
+$("year").textContent=new Date().getFullYear();
+(async()=>{if(!CONFIGURED){$("statusNotice").innerHTML='Supabase is not connected yet. <button class="btn-blue" id="connectSupabaseBtn" type="button">Connect Supabase</button>';$("connectSupabaseBtn").onclick=showSupabaseSetup;renderListings();renderRequests();renderOffers();renderDeals();return}
+ await refreshSession();db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));setInterval(()=>{if(currentUser)loadNotifications()},20000);})();
+</script>
+</body>
+</html>
